@@ -26,8 +26,12 @@ export function TruckerProfilePopup({
   const [truckCount, setTruckCount] = useState(1);
 
   useEffect(() => {
-    const dismissed = window.sessionStorage.getItem(DISMISS_KEY) === "1";
-    setOpen(!dismissed);
+    const frameId = window.requestAnimationFrame(() => {
+      const dismissed = window.sessionStorage.getItem(DISMISS_KEY) === "1";
+      setOpen(!dismissed);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
   }, []);
 
   function dismissPopup() {

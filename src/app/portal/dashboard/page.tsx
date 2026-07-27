@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { documentChecklist } from "@/lib/required-documents";
@@ -215,8 +215,11 @@ export default async function TruckerDashboard({
   const latestLoad = full.loads[0];
   const dispatcher = full.assignedConsultant;
   const dispatcherProfile = dispatcher?.consultantProfile;
+  // eslint-disable-next-line react-hooks/purity
+  const currentTimestamp = Date.now();
   const dispatcherOnline = Boolean(
-    dispatcher?.lastLoginAt && Date.now() - dispatcher.lastLoginAt.getTime() <= 15 * 60 * 1000
+    dispatcher?.lastLoginAt &&
+      currentTimestamp - dispatcher.lastLoginAt.getTime() <= 15 * 60 * 1000
   );
   const dispatcherStatus = dispatcherProfile?.isPaused || dispatcher?.status === "PAUSED"
     ? "Paused"
