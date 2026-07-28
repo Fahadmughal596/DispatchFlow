@@ -277,8 +277,25 @@ const io = new Server(httpServer, {
     methods: ["GET", "POST"],
     credentials: true
   },
-  transports: ["polling", "websocket"]
+  transports: ["polling", "websocket"],
+  pingInterval: 25000,
+  pingTimeout: 20000
 });
+
+// Presence is intentionally process-local: it reflects authenticated live
+// sockets only and does not persist or alter account/payment records.
+const liveSocketsByUser = new Map();
+
+function isUserLive(userId) {
+  return (liveSocketsByUser.get(userId)?.size || 0) > 0;
+}
+
+function publishPresence(userId) {
+  io.to(`presence-watcher:${userId}`).emit("presence:update", {
+    userId,
+    live: isUserLive(userId)
+  });
+}
 
 io.use(async (socket, next) => {
   const token = socket.handshake.auth?.token;
@@ -319,6 +336,12 @@ io.use(async (socket, next) => {
 
 io.on("connection", (socket) => {
   const user = socket.data.user;
+
+  const sockets = liveSocketsByUser.get(user.id) || new Set();
+  const wasLive = sockets.size > 0;
+  sockets.add(socket.id);
+  liveSocketsByUser.set(user.id, sockets);
+  if (!wasLive) publishPresence(user.id);
 
   socket.join(`user:${user.id}`);
 
@@ -403,6 +426,32 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("presence:subscribe", async (data, acknowledge) => {
+    const fail = (message) => {
+      if (typeof acknowledge === "function") acknowledge({ ok: false, error: message });
+    };
+    const token = typeof data?.token === "string" ? data.token : "";
+    if (!token) return fail("Missing presence token.");
+
+    try {
+      const { payload } = await jwtVerify(token, socketSecret, { issuer, audience });
+      const targetUserIds = Array.isArray(payload.targetUserIds)
+        ? payload.targetUserIds.map(Number).filter((id) => Number.isInteger(id) && id > 0)
+        : [];
+      if (payload.purpose !== "presence-subscription" || Number(payload.sub) !== user.id || !targetUserIds.length || targetUserIds.length > 1000) {
+        return fail("Unauthorized presence subscription.");
+      }
+      for (const targetUserId of [...new Set(targetUserIds)]) {
+        await socket.join(`presence-watcher:${targetUserId}`);
+      }
+      if (typeof acknowledge === "function") {
+        acknowledge({ ok: true, statuses: targetUserIds.map((userId) => ({ userId, live: isUserLive(userId) })) });
+      }
+    } catch {
+      fail("Invalid or expired presence token.");
+    }
+  });
+
   socket.on("conversation:leave", async (data, acknowledge) => {
     const conversationId = Number(
       data?.conversationId
@@ -444,6 +493,12 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", (reason) => {
+    const sockets = liveSocketsByUser.get(user.id);
+    sockets?.delete(socket.id);
+    if (!sockets?.size) {
+      liveSocketsByUser.delete(user.id);
+      publishPresence(user.id);
+    }
     console.log(
       `[socket] disconnected user=${user.id} socket=${socket.id} reason=${reason}`
     );

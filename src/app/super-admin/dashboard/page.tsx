@@ -2,11 +2,12 @@ import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { StatCard } from "@/components/stat-card";
 import { money } from "@/lib/utils";
+import { PresenceIndicator } from "@/components/presence-indicator";
 
 export default async function AdminDashboard() {
   await requireRole("SUPER_ADMIN");
 
-  const [users, leads, consultants, activeClients, invoices, payments, revenue] = await Promise.all([
+  const [users, leads, consultants, activeClients, invoices, payments, revenue, dispatcherRevenue] = await Promise.all([
     db.user.count(),
     db.lead.count(),
     db.user.count({ where: { role: "CONSULTANT_DISPATCHER" } }),
@@ -16,6 +17,11 @@ export default async function AdminDashboard() {
     db.payment.aggregate({
       where: { status: "SUCCEEDED" },
       _sum: { companyNetCents: true }
+    }),
+    db.user.findMany({
+      where: { role: "CONSULTANT_DISPATCHER" },
+      select: { id: true, name: true, email: true, createdInvoices: { where: { status: "PAID", payment: { is: { status: "SUCCEEDED" } } }, select: { payment: { select: { amountCents: true, dispatcherCommissionCents: true } } } } },
+      orderBy: { name: "asc" }
     })
   ]);
 
@@ -23,6 +29,8 @@ export default async function AdminDashboard() {
     by: ["currentStatus"],
     _count: { _all: true }
   });
+  const dispatcherRows = dispatcherRevenue.map((dispatcher) => ({ ...dispatcher, collectedCents: dispatcher.createdInvoices.reduce((sum, invoice) => sum + (invoice.payment?.amountCents || 0), 0), commissionCents: dispatcher.createdInvoices.reduce((sum, invoice) => sum + (invoice.payment?.dispatcherCommissionCents || 0), 0) }));
+  const maxCollected = Math.max(1, ...dispatcherRows.map((item) => item.collectedCents));
 
   return (
     <>
@@ -46,6 +54,18 @@ export default async function AdminDashboard() {
               <span>{group.currentStatus.replaceAll("_", " ")}</span>
             </div>
           ))}
+        </div>
+      </div>
+      <div className="card dispatcher-revenue-card">
+        <div className="card-title"><div><h2>Dispatcher revenue</h2><p>Collected revenue includes only Paid invoices with successful payments. Commission is separate.</p></div></div>
+        <div className="dispatcher-revenue-list">
+          {dispatcherRows.map((dispatcher) => <div className="dispatcher-revenue-row" key={dispatcher.id}>
+            <div className="dispatcher-revenue-name"><strong>{dispatcher.name}</strong><span>{dispatcher.email}</span><PresenceIndicator userId={dispatcher.id} compact /></div>
+            <div className="dispatcher-revenue-bar"><span style={{ width: `${(dispatcher.collectedCents / maxCollected) * 100}%` }} /></div>
+            <div className="dispatcher-revenue-amount"><span>Collected</span><strong>{money(dispatcher.collectedCents)}</strong></div>
+            <div className="dispatcher-revenue-amount"><span>Commission</span><strong>{money(dispatcher.commissionCents)}</strong></div>
+          </div>)}
+          {!dispatcherRows.length ? <div className="empty">No dispatchers found.</div> : null}
         </div>
       </div>
     </>

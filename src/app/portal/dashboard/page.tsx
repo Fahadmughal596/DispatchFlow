@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { documentChecklist } from "@/lib/required-documents";
 import { Flash } from "@/components/flash";
 import { dateTime, money } from "@/lib/utils";
+import { PresenceIndicator } from "@/components/presence-indicator";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -215,19 +216,11 @@ export default async function TruckerDashboard({
   const latestLoad = full.loads[0];
   const dispatcher = full.assignedConsultant;
   const dispatcherProfile = dispatcher?.consultantProfile;
-  // eslint-disable-next-line react-hooks/purity
-  const currentTimestamp = Date.now();
-  const dispatcherOnline = Boolean(
-    dispatcher?.lastLoginAt &&
-      currentTimestamp - dispatcher.lastLoginAt.getTime() <= 15 * 60 * 1000
-  );
   const dispatcherStatus = dispatcherProfile?.isPaused || dispatcher?.status === "PAUSED"
     ? "Paused"
     : dispatcher?.status === "DISABLED"
       ? "Disabled"
-      : dispatcherOnline
-        ? "Online"
-        : "Active";
+      : "Active";
   const dispatcherTotalLoads = (dispatcherProfile?.initialLoadCount || 0) + (dispatcher?._count.createdLoads || 0);
   const dispatcherPastRevenueCents = 0;
 const journey = [
@@ -759,7 +752,6 @@ const journey = [
           <div className="dispatcher-showcase-main">
             <div className="dispatcher-showcase-avatar" aria-label="Assigned dispatcher">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-              {dispatcherOnline ? <span className="dispatcher-online-dot" aria-label="Dispatcher online" /> : null}
             </div>
 
             <div className="dispatcher-showcase-identity">
@@ -777,7 +769,7 @@ const journey = [
           <div className="dispatcher-showcase-stats">
             <div><span>Expertise</span><strong>{dispatcherProfile?.specialty || "Not provided"}</strong></div>
             <div><span>Contact Number</span><strong>{dispatcherProfile?.phone || dispatcher.phone || "Not provided"}</strong></div>
-            <div><span>Status</span><strong>{dispatcherStatus}</strong></div>
+            <div><span>Availability</span><strong>{dispatcherStatus}</strong><PresenceIndicator userId={dispatcher.id} /></div>
             <div><span>Total Loads</span><strong>{dispatcherTotalLoads}</strong></div>
             <div><span>Service Duration</span><strong>{dispatcherProfile?.serviceDuration || "Not provided"}</strong></div>
             <div><span>Past Revenue</span><strong>{money(dispatcherPastRevenueCents)}</strong></div>

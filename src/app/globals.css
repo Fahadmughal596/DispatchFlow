@@ -474,6 +474,22 @@ html.sidebar-open,html.sidebar-open body{overflow:hidden!important;touch-action:
   user-select: none;
 }
 
+/* Header controls share a fixed alignment box; the badge may extend without
+   moving the bell glyph. */
+.top-actions { align-items:center; }
+.notification-btn { display:grid; place-items:center; overflow:visible; line-height:0; }
+.notification-btn svg { display:block; width:22px; height:22px; max-width:100%; max-height:100%; }
+.notification-count { line-height:1; }
+
+.presence-indicator { display:inline-flex; align-items:center; gap:6px; margin-top:6px; color:#aebfd3; font-size:11px; font-weight:800; white-space:nowrap; }
+.presence-indicator i { display:block; width:8px; height:8px; border-radius:50%; background:#64748b; }
+.presence-indicator.live { color:#8fe8c8; }.presence-indicator.live i { background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.12); }
+.presence-indicator.compact { margin:0; }.presence-indicator.compact i { width:9px; height:9px; }
+.dispatcher-revenue-list { display:grid; gap:13px; }.dispatcher-revenue-row { display:grid; grid-template-columns:minmax(170px,1.25fr) minmax(110px,2fr) minmax(95px,.7fr) minmax(95px,.7fr); gap:14px; align-items:center; padding:12px; border:1px solid rgba(255,255,255,.07); border-radius:12px; }.dispatcher-revenue-name { min-width:0; }.dispatcher-revenue-name strong,.dispatcher-revenue-name span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.dispatcher-revenue-name span,.dispatcher-revenue-amount span { color:var(--muted); font-size:11px; }.dispatcher-revenue-bar { height:10px; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.08); }.dispatcher-revenue-bar span { display:block; min-width:2px; height:100%; border-radius:inherit; background:linear-gradient(90deg,#2dc9e8,#4f8cff); }.dispatcher-revenue-amount { text-align:right; }.dispatcher-revenue-amount strong { display:block; margin-top:3px; font-size:13px; white-space:nowrap; }
+.attachment-picker { width:42px; height:42px; padding:0; }.attachment-picker svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+@media (max-width:760px) { .dispatcher-revenue-row { grid-template-columns:1fr 1fr; gap:10px; }.dispatcher-revenue-name,.dispatcher-revenue-bar { grid-column:1/-1; }.dispatcher-revenue-amount { text-align:left; } }
+
 .notification-details[open] > summary.notification-btn {
   background: rgba(37, 99, 235, 0.14);
   border-color: rgba(59, 130, 246, 0.38);
