@@ -111,7 +111,15 @@ export function ChatPanel({
                 </div>
               ))}
               <div className="message-meta">
-                {message.senderName} · {new Date(message.sentAt).toLocaleString()}
+                {message.senderName} � {new Intl.DateTimeFormat("en-US", {
+                  timeZone: "America/New_York",
+                  month: "2-digit",
+                  day: "2-digit",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true
+                }).format(new Date(message.sentAt))}
               </div>
             </div>
           </div>

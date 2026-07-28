@@ -64,6 +64,7 @@ function rangeFor(query: DashboardQuery) {
 
 function shortDate(value: Date) {
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
     month: "short",
     day: "numeric"
   }).format(value);

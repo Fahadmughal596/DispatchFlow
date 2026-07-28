@@ -50,6 +50,77 @@ export async function createDispatcherAction(formData: FormData) {
   redirect("/super-admin/consultants?success=Consultant+/+Dispatcher+created.");
 }
 
+export async function resetDispatcherPasswordAction(formData: FormData) {
+  const admin = await requireUser();
+  if (admin.role !== "SUPER_ADMIN") redirect("/");
+
+  const userId = Number(formData.get("userId"));
+  const password = String(formData.get("password") || "");
+  const confirmPassword = String(formData.get("confirmPassword") || "");
+  const revokeSessions = formData.get("revokeSessions") === "on";
+
+  if (!Number.isInteger(userId) || userId <= 0) {
+    redirect("/super-admin/consultants?error=Invalid+dispatcher.");
+  }
+
+  if (password.length < 8) {
+    redirect("/super-admin/consultants?error=Password+must+contain+at+least+8+characters.");
+  }
+
+  if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+    redirect("/super-admin/consultants?error=Password+must+include+uppercase,+lowercase,+and+a+number.");
+  }
+
+  if (password !== confirmPassword) {
+    redirect("/super-admin/consultants?error=Passwords+do+not+match.");
+  }
+
+  const dispatcher = await db.user.findFirst({
+    where: {
+      id: userId,
+      role: "CONSULTANT_DISPATCHER"
+    },
+    select: {
+      id: true,
+      email: true
+    }
+  });
+
+  if (!dispatcher) {
+    redirect("/super-admin/consultants?error=Dispatcher+not+found.");
+  }
+
+  await db.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: dispatcher.id },
+      data: {
+        passwordHash: await bcrypt.hash(password, 12)
+      }
+    });
+
+    if (revokeSessions) {
+      await tx.session.deleteMany({
+        where: { userId: dispatcher.id }
+      });
+    }
+  });
+
+  await audit(
+    admin.id,
+    "DISPATCHER_PASSWORD_RESET",
+    "User",
+    dispatcher.id,
+    null,
+    {
+      dispatcherEmail: dispatcher.email,
+      sessionsRevoked: revokeSessions
+    }
+  );
+
+  revalidatePath("/super-admin/consultants");
+  redirect("/super-admin/consultants?success=Dispatcher+password+updated+securely.");
+}
+
 export async function toggleDispatcherPauseAction(formData: FormData) {
   const admin = await requireUser();
   if (admin.role !== "SUPER_ADMIN") redirect("/");
