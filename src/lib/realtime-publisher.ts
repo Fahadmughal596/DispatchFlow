@@ -16,6 +16,17 @@ type RealtimeMessage = {
   attachments: RealtimeAttachment[];
 };
 
+export type RealtimeNotification = {
+  id: string;
+  userId: number;
+  type: "CHAT_MESSAGE";
+  title: string;
+  preview: string;
+  url: string;
+  conversationId: number;
+  createdAt: string;
+};
+
 export async function publishRealtimeMessage(
   conversationId: number,
   message: RealtimeMessage
@@ -44,10 +55,7 @@ export async function publishRealtimeMessage(
           "content-type": "application/json",
           "x-realtime-secret": internalSecret
         },
-        body: JSON.stringify({
-          conversationId,
-          message
-        }),
+        body: JSON.stringify({ kind: "message", conversationId, message }),
         cache: "no-store"
       }
     );
@@ -65,6 +73,32 @@ export async function publishRealtimeMessage(
       error instanceof Error ? error.message : "Unknown error"
     );
 
+    return false;
+  }
+}
+
+export async function publishRealtimeNotifications(
+  notifications: RealtimeNotification[]
+) {
+  if (!notifications.length) return true;
+
+  const serverUrl = process.env.REALTIME_SERVER_URL?.trim().replace(/\/$/, "");
+  const internalSecret = process.env.REALTIME_INTERNAL_SECRET?.trim();
+  if (!serverUrl || !internalSecret) return false;
+
+  try {
+    const response = await fetch(`${serverUrl}/internal/publish`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-realtime-secret": internalSecret
+      },
+      body: JSON.stringify({ kind: "notification", notifications }),
+      cache: "no-store"
+    });
+    return response.ok;
+  } catch (error) {
+    console.warn("[realtime-publish] Notification delivery failed.", error instanceof Error ? error.message : "Unknown error");
     return false;
   }
 }

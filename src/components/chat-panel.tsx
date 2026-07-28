@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { sendMessageAction } from "@/actions/chat";
+import { getRealtimeSocket } from "@/lib/realtime-client";
 
 type ChatAttachment = {
   id: number;
@@ -44,15 +45,41 @@ export function ChatPanel({
     };
     scroll();
 
-    const timer = window.setInterval(async () => {
+    const refresh = async () => {
       const response = await fetch(`/api/chat/${conversationId}`, { cache: "no-store" });
       if (!response.ok) return;
       const next = (await response.json()) as ChatMessage[];
       setMessages(next);
       window.setTimeout(scroll, 30);
-    }, 3000);
+    };
+    const markRead = async () => {
+      const response = await fetch("/api/notifications", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ conversationId }) });
+      if (!response.ok) return;
+      const counts = await response.json() as { unreadCount: number; chatUnreadCount: number };
+      window.dispatchEvent(new CustomEvent("notifications:state", { detail: counts }));
+    };
+    void markRead();
+    const timer = window.setInterval(() => { void refresh(); }, 3000);
+    let cleanup = () => {};
+    void getRealtimeSocket().then(async (socket) => {
+      if (!socket) return;
+      const join = async () => {
+        const response = await fetch(`/api/realtime/conversation-token?conversationId=${conversationId}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const { token } = await response.json() as { token?: string };
+        if (token) socket.emit("conversation:join", { token });
+      };
+      const handleMessage = (message: ChatMessage) => {
+        setMessages((current) => current.some((item) => item.id === message.id) ? current : [...current, message]);
+        window.setTimeout(scroll, 30);
+      };
+      socket.on("chat:message", handleMessage);
+      socket.on("connect", join);
+      await join();
+      cleanup = () => { socket.emit("conversation:leave", { conversationId }); socket.off("chat:message", handleMessage); socket.off("connect", join); };
+    });
 
-    return () => window.clearInterval(timer);
+    return () => { window.clearInterval(timer); cleanup(); };
   }, [conversationId]);
 
   return (

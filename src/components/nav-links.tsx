@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 export type NavItem = {
@@ -52,6 +53,16 @@ function NavGlyph({ name }: { name: string }) {
 
 export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const [chatUnreadCount, setChatUnreadCount] = useState(() => items.find((item) => item.label === "Chat")?.badge || 0);
+
+  useEffect(() => {
+    const handleState = (event: Event) => {
+      const detail = (event as CustomEvent<{ chatUnreadCount?: number }>).detail;
+      if (typeof detail?.chatUnreadCount === "number") setChatUnreadCount(detail.chatUnreadCount);
+    };
+    window.addEventListener("notifications:state", handleState);
+    return () => window.removeEventListener("notifications:state", handleState);
+  }, []);
 
   return (
     <nav className="sidebar-nav">
@@ -68,7 +79,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
           >
             <span className="nav-icon"><NavGlyph name={item.icon} /></span>
             <span className="nav-label">{item.label}</span>
-            {item.badge ? <span className="badge badge-orange">{item.badge}</span> : null}
+            {(item.label === "Chat" ? chatUnreadCount : item.badge) ? <span className="badge badge-orange">{item.label === "Chat" ? chatUnreadCount : item.badge}</span> : null}
           </Link>
         );
       })}

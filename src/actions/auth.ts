@@ -1,6 +1,8 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { randomUUID } from "crypto";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -37,6 +39,9 @@ const signupSchema = z.object({
   }),
   privacyAccepted: z.literal("on", {
     message: "You must accept the Privacy Policy."
+  }),
+  dispatchServiceAgreementAccepted: z.literal("on", {
+    message: "You must accept the Dispatch Service Agreement to create a trucker account."
   })
 }).refine((data) => data.password === data.passwordConfirmation, {
   message: "Passwords do not match.",
@@ -50,6 +55,21 @@ function provisionalName(email: string) {
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ") || "New Trucker";
+}
+
+async function signupAcceptanceEvidence() {
+  const requestHeaders = await headers();
+  // Next.js exposes these only from the request. The deployment proxy is the
+  // trusted source that supplies forwarding headers in production.
+  const forwardedFor = requestHeaders.get("x-forwarded-for");
+  const ipAddress = forwardedFor?.split(",")[0]?.trim()
+    || requestHeaders.get("x-real-ip")
+    || undefined;
+
+  return {
+    ipAddress,
+    userAgent: requestHeaders.get("user-agent") || undefined
+  };
 }
 
 export async function loginAction(formData: FormData) {
@@ -114,6 +134,8 @@ export async function signupAction(formData: FormData) {
   }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
+  const acceptanceEvidence = await signupAcceptanceEvidence();
+  const acceptedAt = new Date();
 
   const result = await db.$transaction(async (tx) => {
     const user = await tx.user.create({
@@ -128,6 +150,17 @@ export async function signupAction(formData: FormData) {
     });
     const trucker = await tx.truckerProfile.create({
       data: { userId: user.id }
+    });
+    await tx.agreementAcceptance.create({
+      data: {
+        userId: user.id,
+        agreementType: "DISPATCH_SERVICE",
+        version: "1.0",
+        acceptedAt,
+        ipAddress: acceptanceEvidence.ipAddress,
+        userAgent: acceptanceEvidence.userAgent,
+        acceptanceCode: `DSA-${randomUUID()}`
+      }
     });
     const lead = await tx.lead.create({
       data: {

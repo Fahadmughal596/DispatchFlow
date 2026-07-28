@@ -126,6 +126,43 @@ const httpServer = createServer(async (request, response) => {
 
     try {
       const payload = await readJsonBody(request);
+
+      if (payload?.kind === "notification") {
+        const notifications = Array.isArray(payload?.notifications)
+          ? payload.notifications.map((item) => ({
+              id: String(item?.id || ""),
+              userId: Number(item?.userId),
+              type: String(item?.type || ""),
+              title: String(item?.title || ""),
+              preview: String(item?.preview || ""),
+              url: String(item?.url || ""),
+              conversationId: Number(item?.conversationId),
+              createdAt: String(item?.createdAt || "")
+            }))
+          : [];
+        const valid = notifications.length > 0 && notifications.length <= 100 && notifications.every((item) =>
+          item.id.length > 0 && item.id.length <= 100 &&
+          Number.isInteger(item.userId) && item.userId > 0 &&
+          item.type === "CHAT_MESSAGE" && item.title.length > 0 && item.title.length <= 200 &&
+          item.preview.length <= 300 && item.url.startsWith("/") &&
+          Number.isInteger(item.conversationId) && item.conversationId > 0 &&
+          !Number.isNaN(Date.parse(item.createdAt))
+        );
+
+        if (!valid) {
+          response.writeHead(400, { "content-type": "application/json", "cache-control": "no-store" });
+          response.end(JSON.stringify({ error: "Invalid notification payload." }));
+          return;
+        }
+
+        for (const notification of notifications) {
+          io.to(`user:${notification.userId}`).emit("notification:new", notification);
+        }
+        response.writeHead(202, { "content-type": "application/json", "cache-control": "no-store" });
+        response.end(JSON.stringify({ ok: true, count: notifications.length }));
+        return;
+      }
+
       const conversationId = Number(
         payload?.conversationId
       );
