@@ -46,59 +46,63 @@ export default async function PrintInvoice({
 
       <section className="invoice-paper">
         <header className="invoice-brand">
-          <div>
-            <h1>Union Enterprises</h1>
-            <p>Professional Dispatch Services</p>
-            <p>DispatchFlow — Powered by Union Enterprises</p>
-          </div>
           <Image
             src="/images/union-enterprises-logo.png"
-            alt="Union Enterprises Pakistan"
-            width={260}
-            height={88}
+            alt="Union Enterprises"
+            width={220}
+            height={74}
             priority
           />
+          <div className="invoice-title">
+            <h1>INVOICE</h1>
+            <p>DispatchFlow — Powered by Union Enterprises</p>
+          </div>
         </header>
 
-        <div className="invoice-meta-grid">
+        <div className="invoice-reference-row">
+          <dl>
+            <div><dt>Invoice No.</dt><dd>{invoice.invoiceNumber}</dd></div>
+            <div><dt>Invoice Date</dt><dd>{date(invoice.invoiceDate)}</dd></div>
+            <div><dt>Due Date</dt><dd>{date(invoice.dueDate)}</dd></div>
+          </dl>
+        </div>
+
+        <div className="invoice-parties">
           <div>
-            <h2>INVOICE</h2>
-            <dl>
-              <div><dt>Invoice #:</dt><dd>{invoice.invoiceNumber}</dd></div>
-              <div><dt>Invoice date:</dt><dd>{date(invoice.invoiceDate)}</dd></div>
-              <div><dt>Due date:</dt><dd>{date(invoice.dueDate)}</dd></div>
-              <div><dt>Status:</dt><dd>{invoice.status.replaceAll("_", " ")}</dd></div>
-            </dl>
-          </div>
-          <div className="invoice-bill-to">
-            <span>BILL TO</span>
+            <h2>Invoice For</h2>
             <strong>{invoice.trucker.companyName || invoice.trucker.user.name}</strong>
             <p>{invoice.trucker.user.name}</p>
             <p>{invoice.trucker.user.email}</p>
+          </div>
+          <div>
+            <h2>Payable To</h2>
+            <strong>{payableTo}</strong>
+            <p>Dispatch services powered by DispatchFlow</p>
+            <p>Reference: {invoice.invoiceNumber}</p>
           </div>
         </div>
 
         <table className="invoice-load-table">
           <thead>
             <tr>
-              <th>LOAD #</th>
-              <th>DATE</th>
-              <th>BROKER</th>
-              <th>ORIGIN</th>
-              <th>DESTINATION</th>
-              <th>LOAD AMOUNT</th>
-              <th>DISPATCH FEE</th>
+              <th>Load Date</th>
+              <th>Broker</th>
+              <th>ST–ST</th>
+              <th>Load Reference</th>
+              <th>Gross Load Amount</th>
+              <th>Dispatcher %</th>
+              <th>Total</th>
             </tr>
           </thead>
           <tbody>
             {invoice.items.map((item) => (
               <tr key={item.id}>
-                <td>{item.loadRef || item.description}</td>
                 <td>{date(item.loadDate || invoice.invoiceDate)}</td>
                 <td>{item.broker || "—"}</td>
-                <td>{item.origin || "—"}</td>
-                <td>{item.destination || "—"}</td>
+                <td>{item.origin || "—"} – {item.destination || "—"}</td>
+                <td>{item.loadRef || item.description}</td>
                 <td>{money(item.loadAmountCents ?? item.unitCents)}</td>
+                <td>{item.dispatchPercentage ?? percentage}%</td>
                 <td>{money(item.totalCents)}</td>
               </tr>
             ))}
@@ -106,30 +110,17 @@ export default async function PrintInvoice({
         </table>
 
         <div className="invoice-total-grid">
-          <div className="invoice-notes">
-            <strong>Notes</strong>
-            <p>{invoice.notes || "Thank you for choosing Union Enterprises."}</p>
-          </div>
+          <p className="invoice-thanks">Thank you for choosing Union Enterprises.</p>
           <dl className="invoice-totals">
-            <div><dt>Total Load Amount</dt><dd>{money(invoice.items.reduce((sum, item) => sum + (item.loadAmountCents ?? item.unitCents), 0))}</dd></div>
-            <div><dt>Dispatch Percentage</dt><dd>{percentage}%</dd></div>
-            <div className="grand-total"><dt>TOTAL DUE</dt><dd>{money(invoice.amountCents)}</dd></div>
+            <div><dt>Gross Load Total</dt><dd>{money(invoice.items.reduce((sum, item) => sum + (item.loadAmountCents ?? item.unitCents), 0))}</dd></div>
+            <div className="grand-total"><dt>Total Payable</dt><dd>{money(invoice.amountCents)}</dd></div>
           </dl>
         </div>
 
-        <section className="invoice-payable">
-          <h3>PAYABLE TO</h3>
-          <div>
-            <p><strong>{payableTo}</strong><br />Dispatch services powered by DispatchFlow</p>
-            <p><strong>Invoice Reference</strong><br />{invoice.invoiceNumber}</p>
-            <p><strong>Account</strong><br />Payment instructions provided in portal</p>
-          </div>
-        </section>
-
         <footer>
-          <strong>Union Enterprises</strong>
+          <span>Union Enterprises</span>
           <span>DispatchFlow</span>
-          <span>{invoice.consultant.name}</span>
+          <span>{invoice.invoiceNumber}</span>
         </footer>
       </section>
     </main>
