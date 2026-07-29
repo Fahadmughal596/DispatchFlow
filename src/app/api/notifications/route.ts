@@ -35,8 +35,25 @@ export async function POST(request: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
 
-  const body = await request.json().catch(() => null) as { notificationId?: string; conversationId?: number } | null;
+  const body = await request.json().catch(() => null) as {
+  notificationId?: string;
+  conversationId?: number;
+  markAllRead?: boolean;
+} | null;
   const now = new Date();
+  if (body?.markAllRead === true) {
+  await db.notification.updateMany({
+    where: {
+      userId: user.id,
+      readAt: null
+    },
+    data: {
+      readAt: now
+    }
+  });
+
+  return NextResponse.json(await countsFor(user.id));
+}
 
   if (body?.notificationId) {
     const notification = await db.notification.findFirst({ where: { id: body.notificationId, userId: user.id } });

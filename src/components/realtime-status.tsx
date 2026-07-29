@@ -43,9 +43,7 @@ export function RealtimeStatus() {
         };
       })
       .catch(() => {
-        if (!disposed) {
-          setStatus("unavailable");
-        }
+        if (!disposed) setStatus("unavailable");
       });
 
     return () => {
@@ -55,10 +53,14 @@ export function RealtimeStatus() {
   }, []);
 
   const connected = status === "connected";
+  const label = connected ? "Online" : "Offline";
 
   return (
     <span
-      title={`Realtime: ${status}`}
+      className={`realtime-status ${connected ? "online" : "offline"}`}
+      title={`Realtime: ${label}`}
+      role="status"
+      aria-live="polite"
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -77,10 +79,10 @@ export function RealtimeStatus() {
           width: 8,
           height: 8,
           borderRadius: "50%",
-          background: connected ? "#22c55e" : "#f59e0b"
+          background: connected ? "#22c55e" : "#64748b"
         }}
       />
-      {connected ? "Live" : "Connecting"}
+      {label}
     </span>
   );
 }
