@@ -371,12 +371,19 @@ model Invoice {
 }
 
 model InvoiceItem {
-  id          Int    @id @default(autoincrement())
-  invoiceId   Int
-  description String
-  quantity    Int    @default(1)
-  unitCents   Int
-  totalCents  Int
+  id                 Int       @id @default(autoincrement())
+  invoiceId          Int
+  description        String
+  quantity           Int       @default(1)
+  unitCents          Int
+  totalCents         Int
+  loadRef            String?
+  loadDate           DateTime?
+  broker             String?
+  origin             String?
+  destination        String?
+  loadAmountCents    Int?
+  dispatchPercentage Float?
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 }
