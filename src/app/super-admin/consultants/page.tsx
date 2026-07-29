@@ -23,6 +23,7 @@ export default async function AdminConsultantsPage({ searchParams }: { searchPar
           <div className="card-title"><div><h2>Add Consultant / Dispatcher</h2><p>Creates a login immediately.</p></div></div>
           <form action={createDispatcherAction}>
             <div className="form-grid">
+              <div className="field"><label>Pseudo name</label><input name="pseudoName" placeholder="e.g. Alex Morgan" required /></div>
               <div className="field"><label>Full name</label><input name="name" required /></div>
               <div className="field"><label>Email</label><input name="email" type="email" required /></div>
               <div className="field"><label>Phone</label><input name="phone" /></div>
@@ -49,8 +50,11 @@ export default async function AdminConsultantsPage({ searchParams }: { searchPar
         {consultants.map((consultant) => (
           <article className="card dispatcher-admin-card" key={consultant.id}>
             <div className="dispatcher-admin-heading">
-              <div className="avatar">{consultant.name.slice(0, 1).toUpperCase()}</div>
-              <div><h2>{consultant.name}</h2><p>{consultant.email}</p></div>
+              <div className="avatar">{(consultant.consultantProfile?.pseudoName || consultant.name).slice(0, 1).toUpperCase()}</div>
+              <div>
+                <h2 style={{ fontSize: "1.3rem", fontWeight: 800 }}>{consultant.consultantProfile?.pseudoName || consultant.name}</h2>
+                <p>{consultant.name}</p>
+              </div>
               <StatusBadge value={consultant.consultantProfile?.isPaused ? "PAUSED" : consultant.status} />
             </div>
             <div className="dispatcher-admin-stats">
@@ -59,6 +63,7 @@ export default async function AdminConsultantsPage({ searchParams }: { searchPar
             </div>
             <form action={updateDispatcherControlsAction} className="dispatcher-control-form">
               <input type="hidden" name="userId" value={consultant.id} />
+              <div className="field"><label>Pseudo name</label><input name="pseudoName" defaultValue={consultant.consultantProfile?.pseudoName || ""} placeholder="e.g. Alex Morgan" /></div>
               <div className="field"><label>Status</label><select name="status" defaultValue={consultant.status}><option value="ACTIVE">Active</option><option value="PAUSED">Paused</option><option value="DISABLED">Disabled</option></select></div>
               <div className="field"><label>Phone</label><input name="phone" defaultValue={consultant.consultantProfile?.phone || consultant.phone || ""} /></div>
               <div className="field"><label>Expertise</label><input name="specialty" defaultValue={consultant.consultantProfile?.specialty || ""} /></div>

@@ -139,6 +139,7 @@ model Session {
 model ConsultantProfile {
   id                 Int       @id @default(autoincrement())
   userId             Int       @unique
+  pseudoName         String?
   bio                String?   @db.Text
   specialty          String?
   phone              String?

@@ -14,13 +14,14 @@ export async function createDispatcherAction(formData: FormData) {
   if (admin.role !== "SUPER_ADMIN") redirect("/");
 
   const name = String(formData.get("name") || "").trim();
+  const pseudoName = String(formData.get("pseudoName") || "").trim();
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const phone = String(formData.get("phone") || "").trim();
   const specialty = String(formData.get("specialty") || "").trim();
   const serviceDuration = String(formData.get("serviceDuration") || "").trim();
   const initialLoadCount = Number(formData.get("initialLoadCount") || 0);
   const password = String(formData.get("password") || "");
-  if (!name || !email.includes("@") || password.length < 8) {
+  if (!name || !pseudoName || !email.includes("@") || password.length < 8) {
     redirect("/super-admin/consultants?error=Enter+valid+dispatcher+details.");
   }
   if (await db.user.findUnique({ where: { email } })) {
@@ -36,6 +37,7 @@ export async function createDispatcherAction(formData: FormData) {
       passwordHash: await bcrypt.hash(password, 12),
       consultantProfile: {
         create: {
+          pseudoName,
           phone: phone || null,
           specialty: specialty || null,
           serviceDuration: serviceDuration || null,
@@ -265,6 +267,7 @@ export async function updateDispatcherControlsAction(formData: FormData) {
   const priorityWeight = Number(formData.get("priorityWeight") || 1);
   const maxLeadCap = Number(formData.get("maxLeadCap") || 100);
   const commissionRate = Number(formData.get("commissionRate") || 5);
+  const pseudoName = String(formData.get("pseudoName") || "").trim();
   const phone = String(formData.get("phone") || "").trim();
   const specialty = String(formData.get("specialty") || "").trim();
   const serviceDuration = String(formData.get("serviceDuration") || "").trim();
@@ -283,6 +286,7 @@ export async function updateDispatcherControlsAction(formData: FormData) {
     db.consultantProfile.update({
       where: { userId },
       data: {
+        pseudoName: pseudoName || null,
         priorityWeight: Math.max(1, Math.round(priorityWeight)),
         maxLeadCap: Math.max(0, Math.round(maxLeadCap)),
         phone: phone || null,
