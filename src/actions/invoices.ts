@@ -20,13 +20,13 @@ export async function createInvoiceAction(formData: FormData) {
   if (user.role !== "CONSULTANT_DISPATCHER") redirect("/");
 
   const truckerId = Number(formData.get("truckerId"));
-  const amount = Number(formData.get("amount"));
-  const description = String(formData.get("description") || "").trim();
+  const loadIds = [...new Set(formData.getAll("loadIds").map(Number))]
+    .filter((id) => Number.isInteger(id) && id > 0);
   const dueDateRaw = String(formData.get("dueDate") || "");
   const notes = String(formData.get("notes") || "").trim();
 
-  if (!Number.isInteger(truckerId) || !Number.isFinite(amount) || amount <= 0 || !description) {
-    redirect("/consultant/invoices?error=Complete+all+required+invoice+fields.");
+  if (!Number.isInteger(truckerId) || !loadIds.length) {
+    redirect("/consultant/invoices?error=Select+an+assigned+trucker+and+at+least+one+load.");
   }
 
   const trucker = await db.truckerProfile.findFirst({
@@ -34,6 +34,28 @@ export async function createInvoiceAction(formData: FormData) {
     include: { lead: true }
   });
   if (!trucker) redirect("/consultant/invoices?error=Assigned+trucker+not+found.");
+
+  const loads = await db.load.findMany({
+    where: {
+      id: { in: loadIds },
+      truckerId,
+      consultantId: user.id
+    },
+    orderBy: [{ pickupAt: "asc" }, { createdAt: "asc" }]
+  });
+  if (loads.length !== loadIds.length) {
+    redirect("/consultant/invoices?error=One+or+more+selected+loads+are+not+available.");
+  }
+  const alreadyInvoiced = await db.invoiceItem.findFirst({
+    where: {
+      loadRef: { in: loads.map((load) => load.loadRef) },
+      invoice: { status: { not: "CANCELLED" } }
+    },
+    select: { loadRef: true }
+  });
+  if (alreadyInvoiced) {
+    redirect(`/consultant/invoices?error=${encodeURIComponent(`${alreadyInvoiced.loadRef} is already on an invoice.`)}`);
+  }
 
   const checklist = await documentChecklist(trucker.id);
   const missingDocuments = checklist
@@ -51,7 +73,26 @@ export async function createInvoiceAction(formData: FormData) {
   const existingInvoiceCount = await db.invoice.count({ where: { truckerId } });
   const isFirstInvoice = existingInvoiceCount === 0;
   const createdAt = new Date();
-  const amountCents = Math.round(amount * 100);
+  const commissionBps = trucker.selectedCommissionBps ?? 500;
+  const dispatchPercentage = commissionBps / 100;
+  const invoiceItems = loads.map((load) => {
+    const totalCents = Math.round((load.rateCents * commissionBps) / 10000);
+    return {
+      description: `Dispatch fee for ${load.loadRef}`,
+      quantity: 1,
+      unitCents: totalCents,
+      totalCents,
+      loadRef: load.loadRef,
+      loadDate: load.pickupAt ?? load.createdAt,
+      broker: load.broker,
+      origin: load.pickupLocation,
+      destination: load.deliveryLocation,
+      loadAmountCents: load.rateCents,
+      dispatchPercentage
+    };
+  });
+  const amountCents = invoiceItems.reduce((sum, item) => sum + item.totalCents, 0);
+  const description = `${loads.length} load${loads.length === 1 ? "" : "s"} — ${dispatchPercentage}% dispatch fee`;
 
   const invoice = await db.$transaction(async (tx) => {
     const created = await tx.invoice.create({
@@ -67,12 +108,7 @@ export async function createInvoiceAction(formData: FormData) {
         agingStartsAt: isFirstInvoice ? addMonths(createdAt, 1) : null,
         status: "PENDING_APPROVAL",
         items: {
-          create: {
-            description,
-            quantity: 1,
-            unitCents: amountCents,
-            totalCents: amountCents
-          }
+          create: invoiceItems
         }
       }
     });
@@ -115,6 +151,68 @@ export async function createInvoiceAction(formData: FormData) {
   await audit(user.id, "INVOICE_DRAFT_CREATED", "Invoice", invoice.id);
   revalidatePath("/consultant/invoices");
   redirect("/consultant/invoices?success=Invoice+submitted+for+Super+Admin+approval.");
+}
+
+export async function updateInvoiceAction(formData: FormData) {
+  const user = await requireUser();
+  if (user.role !== "SUPER_ADMIN") redirect("/");
+
+  const invoiceId = Number(formData.get("invoiceId"));
+  const dueDateRaw = String(formData.get("dueDate") || "");
+  const notes = String(formData.get("notes") || "").trim();
+  const invoice = await db.invoice.findUnique({
+    where: { id: invoiceId },
+    include: { items: true }
+  });
+  if (!invoice || !["DRAFT", "PENDING_APPROVAL"].includes(invoice.status)) {
+    redirect("/super-admin/invoices?error=Only+pending+invoices+can+be+edited.");
+  }
+
+  const updates = invoice.items.map((item) => {
+    const loadAmount = Number(formData.get(`loadAmount_${item.id}`));
+    const percentage = Number(formData.get(`percentage_${item.id}`));
+    const broker = String(formData.get(`broker_${item.id}`) || "").trim();
+    const origin = String(formData.get(`origin_${item.id}`) || "").trim();
+    const destination = String(formData.get(`destination_${item.id}`) || "").trim();
+    if (!Number.isFinite(loadAmount) || loadAmount < 0 ||
+        !Number.isFinite(percentage) || percentage < 0 || percentage > 100) {
+      redirect("/super-admin/invoices?error=Enter+valid+load+amounts+and+percentages.");
+    }
+    const loadAmountCents = Math.round(loadAmount * 100);
+    const totalCents = Math.round(loadAmountCents * percentage / 100);
+    return {
+      id: item.id,
+      data: {
+        broker: broker || null,
+        origin: origin || null,
+        destination: destination || null,
+        loadAmountCents,
+        dispatchPercentage: percentage,
+        unitCents: totalCents,
+        totalCents
+      }
+    };
+  });
+  const amountCents = updates.reduce((sum, item) => sum + item.data.totalCents, 0);
+
+  await db.$transaction(async (tx) => {
+    for (const item of updates) {
+      await tx.invoiceItem.update({ where: { id: item.id }, data: item.data });
+    }
+    await tx.invoice.update({
+      where: { id: invoice.id },
+      data: {
+        amountCents,
+        dueDate: dueDateRaw ? new Date(`${dueDateRaw}T23:59:59`) : null,
+        notes: notes || null
+      }
+    });
+  });
+
+  await audit(user.id, "INVOICE_UPDATED", "Invoice", invoice.id);
+  revalidatePath("/super-admin/invoices");
+  revalidatePath(`/print/invoice/${invoice.id}`);
+  redirect("/super-admin/invoices?success=Invoice+updated+and+total+recalculated.");
 }
 
 export async function approveInvoiceAction(formData: FormData) {
@@ -211,19 +309,12 @@ export async function payInvoiceAction(formData: FormData) {
   const processorFeeCents =
     Math.round(invoice.amountCents * 0.029) + 30;
 
-  const totalCommissionBps =
-    invoice.trucker.selectedCommissionBps ?? 500;
-
-  const totalCommissionCents = Math.round(
-    (invoice.amountCents * totalCommissionBps) / 10000
-  );
-
   const dispatcherCommissionCents = Math.floor(
-    totalCommissionCents / 2
+    invoice.amountCents / 2
   );
 
   const companyCommissionCents =
-    totalCommissionCents - dispatcherCommissionCents;
+    invoice.amountCents - dispatcherCommissionCents;
 
   const companyNetCents = Math.max(
     0,

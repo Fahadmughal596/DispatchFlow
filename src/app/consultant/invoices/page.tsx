@@ -15,7 +15,13 @@ export default async function ConsultantInvoicesPage({
   const [truckers, invoices] = await Promise.all([
     db.truckerProfile.findMany({
       where: { assignedConsultantId: user.id },
-      include: { user: true },
+      include: {
+        user: true,
+        loads: {
+          where: { status: { not: "CANCELLED" } },
+          orderBy: { createdAt: "desc" }
+        }
+      },
       orderBy: { createdAt: "desc" }
     }),
     db.invoice.findMany({
@@ -43,11 +49,24 @@ export default async function ConsultantInvoicesPage({
                 ))}
               </select>
             </div>
-            <div className="field"><label>Description</label><input name="description" required /></div>
-            <div className="form-grid">
-              <div className="field"><label>Amount (USD)</label><input name="amount" type="number" min="1" step="0.01" required /></div>
-              <div className="field"><label>Due date</label><input name="dueDate" type="date" /></div>
+            <div className="field">
+              <label>Select loads</label>
+              <div className="invoice-load-picker">
+                {truckers.flatMap((trucker) =>
+                  trucker.loads.map((load) => (
+                    <label className="invoice-load-option" key={load.id}>
+                      <input type="checkbox" name="loadIds" value={load.id} />
+                      <span>
+                        <strong>{load.loadRef}</strong> — {trucker.user.name}
+                        <small>{load.pickupLocation} → {load.deliveryLocation} · {money(load.rateCents)}</small>
+                      </span>
+                    </label>
+                  ))
+                )}
+              </div>
+              <p className="text-small text-muted">Select only loads belonging to the trucker chosen above. The dispatch fee is calculated automatically.</p>
             </div>
+            <div className="field"><label>Due date</label><input name="dueDate" type="date" /></div>
             <div className="field"><label>Notes</label><textarea name="notes" /></div>
             <button className="btn btn-primary">Submit Invoice Draft</button>
           </form>
@@ -61,7 +80,7 @@ export default async function ConsultantInvoicesPage({
               <tbody>
                 {invoices.map((invoice) => (
                   <tr key={invoice.id}>
-                    <td><strong>{invoice.invoiceNumber}</strong></td>
+                    <td><strong>{invoice.invoiceNumber}</strong><div><a href={`/print/invoice/${invoice.id}`}>View / Download</a></div></td>
                     <td>{invoice.trucker.user.name}</td>
                     <td>{money(invoice.amountCents)}</td>
                     <td>{date(invoice.dueDate)}</td>
