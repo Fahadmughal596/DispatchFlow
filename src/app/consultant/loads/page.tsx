@@ -9,6 +9,12 @@ import { dateRange, loadTabWhere, PAGE_SIZE, positivePage } from "@/lib/portal-f
 import { dateTime, money } from "@/lib/utils";
 
 const statuses = ["BOOKED", "PICKED_UP", "DROPPED_OFF", "CANCELLED"];
+const statusLabels: Record<string, string> = {
+  BOOKED: "Booked",
+  PICKED_UP: "Loaded",
+  DROPPED_OFF: "Delivered",
+  CANCELLED: "Cancelled"
+};
 const tabs = [
   { value: "active", label: "Active Loads" },
   { value: "scheduled", label: "Scheduled Loads" },
@@ -93,7 +99,7 @@ export default async function ConsultantLoadsPage({
             <div className="field"><label>Rate (USD)</label><input name="rate" type="number" step="0.01" min="1" required /></div>
             <div className="field">
               <label>Status</label>
-              <select name="status" defaultValue="BOOKED">{statuses.map((status) => <option key={status}>{status}</option>)}</select>
+              <select name="status" defaultValue="BOOKED">{statuses.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}</select>
             </div>
           </div>
           <div className="field"><label>Notes</label><textarea name="notes" /></div>
@@ -130,7 +136,7 @@ export default async function ConsultantLoadsPage({
                   <td>{load.trucker.user.name}</td>
                   <td>{load.pickupLocation} → {load.deliveryLocation}</td>
                   <td>{money(load.rateCents)}</td>
-                  <td><StatusBadge value={load.status} /></td>
+                  <td><StatusBadge value={load.status} label={statusLabels[load.status]} /></td>
                   <td>{dateTime(load.pickupAt)}</td>
                   <td>
                     <div className="text-small text-muted" style={{ marginBottom: 8 }}>{load.documents.length} file(s)</div>
@@ -144,7 +150,7 @@ export default async function ConsultantLoadsPage({
                   <td>
                     <form className="actions" action={updateLoadStatusAction}>
                       <input type="hidden" name="loadId" value={load.id} />
-                      <select name="status" defaultValue={statuses.includes(load.status) ? load.status : "BOOKED"}>{statuses.map((status) => <option key={status}>{status}</option>)}</select>
+                      <select name="status" defaultValue={statuses.includes(load.status) ? load.status : "BOOKED"}>{statuses.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}</select>
                       <button className="btn btn-secondary btn-sm">Save</button>
                     </form>
                   </td>
