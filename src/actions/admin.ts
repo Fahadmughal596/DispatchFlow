@@ -146,6 +146,12 @@ export async function reassignLeadAction(formData: FormData) {
   const reason = String(formData.get("reason") || "").trim();
   await reassignLead(leadId, consultantId, admin.id, reason);
   revalidatePath("/super-admin/leads");
+  revalidatePath("/super-admin/chats");
+  revalidatePath("/portal/dashboard");
+  revalidatePath("/portal/chat");
+  revalidatePath("/consultant/dashboard");
+  revalidatePath("/consultant/leads");
+  revalidatePath("/consultant/chat");
 }
 
 export async function syncRequiredDocumentsAction() {

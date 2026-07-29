@@ -149,7 +149,7 @@ export async function reassignLead(
       where: { id: lead.truckerId },
       data: { assignedConsultantId: newConsultantId }
     });
-    const targetConversation = await tx.conversation.upsert({
+    await tx.conversation.upsert({
       where: {
         truckerId_consultantId: {
           truckerId: lead.truckerId,
@@ -163,29 +163,7 @@ export async function reassignLead(
       }
     });
 
-    const previousConversations = await tx.conversation.findMany({
-      where: {
-        truckerId: lead.truckerId,
-        id: { not: targetConversation.id }
-      },
-      select: { id: true }
-    });
-
-    for (const previousConversation of previousConversations) {
-      await tx.message.updateMany({
-        where: { conversationId: previousConversation.id },
-        data: { conversationId: targetConversation.id }
-      });
-
-      await tx.notification.updateMany({
-        where: { conversationId: previousConversation.id },
-        data: { conversationId: targetConversation.id }
-      });
-
-      await tx.conversation.delete({
-        where: { id: previousConversation.id }
-      });
-    }
+    // Preserve previous dispatcher conversations and their message history.
     await tx.notification.create({
       data: {
         userId: newConsultantId,

@@ -200,9 +200,9 @@ export async function PortalShell({
 
         <div className="sidebar-bottom">
           <div className="user-mini">
-            <div className="avatar">{(user.username || user.name).slice(0, 1).toUpperCase()}</div>
+            <div className="avatar">{user.name.trim().slice(0, 1).toUpperCase()}</div>
             <div>
-              <strong>{user.username || user.name}</strong>
+              <strong>{user.name}</strong>
               <span>{ROLE_LABEL[user.role]}</span>
             </div>
           </div>
@@ -238,11 +238,11 @@ export async function PortalShell({
             {isTrucker || isConsultant ? (
               <details className="user-menu-details">
                 <summary className="top-user-summary">
-                  <span className="top-user-avatar">{(user.username || user.name).slice(0, 1).toUpperCase()}</span>
+                  <span className="top-user-avatar">{user.name.trim().slice(0, 1).toUpperCase()}</span>
                   <span className="top-user-chevron">⌄</span>
                 </summary>
                 <div className="card top-user-menu">
-                  <strong>{user.username || user.name}</strong>
+                  <strong>{user.name}</strong>
                   <span>{ROLE_LABEL[user.role]}</span>
                   <Link href={isTrucker ? "/portal/profile" : "/consultant/profile"}>Account settings</Link>
                   <form action={logoutAction}>
