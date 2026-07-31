@@ -667,7 +667,49 @@ const journey = [
 
       </section>
 
-      <section
+<div className="dashboard-section-intro">
+        <div>
+          <span className="dashboard-section-kicker">Your support team</span>
+          <h2>Assigned Dispatcher</h2>
+          <p>Your dispatcher manages load coordination, communication, and day-to-day dispatch support for your business.</p>
+        </div>
+      </div>
+
+      {dispatcher ? (
+        <section className="dispatcher-showcase-card" aria-label="Assigned dispatcher profile">
+          <div className="dispatcher-showcase-main">
+            <div className="dispatcher-showcase-avatar" aria-label="Assigned dispatcher">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            </div>
+
+            <div className="dispatcher-showcase-identity">
+              <span className="dispatcher-showcase-label">Your Dispatcher / Consultant / Copilot</span>
+              <h3>{dispatcher.name}</h3>
+              <p>Your dedicated contact for load coordination, rate support, paperwork, and daily dispatch communication.</p>
+            </div>
+
+            <Link className="dispatcher-showcase-chat" href="/portal/chat">
+              <QuickIcon kind="chat" />
+              <span>Chat</span>
+            </Link>
+          </div>
+
+          <div className="dispatcher-showcase-stats">
+            <div><span>Expertise</span><strong>{dispatcherProfile?.specialty || "Not provided"}</strong></div>
+            <div className="dispatcher-contact-stat"><span>Contact Number</span><strong>{dispatcherProfile?.phone || dispatcher.phone || "Not provided"}</strong></div>
+            <div><span>Availability</span><strong>{dispatcherStatus}</strong><PresenceIndicator userId={dispatcher.id} /></div>
+            <div><span>Total Loads</span><strong>{dispatcherTotalLoads}</strong></div>
+            <div><span>Service Duration</span><strong>{dispatcherProfile?.serviceDuration || "Not provided"}</strong></div>
+            <div><span>Past Revenue</span><strong>{money(dispatcherPastRevenueCents)}</strong></div>
+          </div>
+        </section>
+      ) : (
+        <div className="premium-empty-alert dispatcher-showcase-card">
+          Your dispatcher will be assigned shortly.
+        </div>
+      )}
+
+            <section
         className="trucker-load-status-grid"
         aria-label="Load status overview"
       >
@@ -739,48 +781,6 @@ const journey = [
           </strong>
         </Link>
       </section>
-
-      <div className="dashboard-section-intro">
-        <div>
-          <span className="dashboard-section-kicker">Your support team</span>
-          <h2>Assigned Dispatcher</h2>
-          <p>Your dispatcher manages load coordination, communication, and day-to-day dispatch support for your business.</p>
-        </div>
-      </div>
-
-      {dispatcher ? (
-        <section className="dispatcher-showcase-card" aria-label="Assigned dispatcher profile">
-          <div className="dispatcher-showcase-main">
-            <div className="dispatcher-showcase-avatar" aria-label="Assigned dispatcher">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-            </div>
-
-            <div className="dispatcher-showcase-identity">
-              <span className="dispatcher-showcase-label">Your Dispatcher / Consultant / Copilot</span>
-              <h3>{dispatcher.name}</h3>
-              <p>Your dedicated contact for load coordination, rate support, paperwork, and daily dispatch communication.</p>
-            </div>
-
-            <Link className="dispatcher-showcase-chat" href="/portal/chat">
-              <QuickIcon kind="chat" />
-              <span>Chat</span>
-            </Link>
-          </div>
-
-          <div className="dispatcher-showcase-stats">
-            <div><span>Expertise</span><strong>{dispatcherProfile?.specialty || "Not provided"}</strong></div>
-            <div><span>Contact Number</span><strong>{dispatcherProfile?.phone || dispatcher.phone || "Not provided"}</strong></div>
-            <div><span>Availability</span><strong>{dispatcherStatus}</strong><PresenceIndicator userId={dispatcher.id} /></div>
-            <div><span>Total Loads</span><strong>{dispatcherTotalLoads}</strong></div>
-            <div><span>Service Duration</span><strong>{dispatcherProfile?.serviceDuration || "Not provided"}</strong></div>
-            <div><span>Past Revenue</span><strong>{money(dispatcherPastRevenueCents)}</strong></div>
-          </div>
-        </section>
-      ) : (
-        <div className="premium-empty-alert dispatcher-showcase-card">
-          Your dispatcher will be assigned shortly.
-        </div>
-      )}
 
       {dueInvoiceCount ? (
         <section
@@ -875,102 +875,11 @@ const journey = [
         </article>
       </section>
 
-      <div className="dashboard-section-intro">
-        <div>
-          <span className="dashboard-section-kicker">Onboarding status</span>
-          <h2>Account Progress</h2>
-          <p>Follow these stages to understand what is complete, what is pending, and what you should do next.</p>
-        </div>
-      </div>
 
-      <section className="trucker-journey-card" aria-label="Account progress">
-        {journey.map((step, index) => (
-          <div className="journey-segment" key={step.label}>
-            <Link className={`journey-step ${step.complete ? "complete" : ""} ${step.current ? "current" : ""}`} href={step.href}>
-              <span className="journey-icon" aria-hidden="true">
-                {step.complete
-                  ? "\u2713"
-                  : index === 1
-                    ? "\u25CF"
-                    : index === 2
-                      ? "\u25A4"
-                      : "\u2691"}
-              </span>
-              <span>
-                <strong>{step.label}</strong>
-                <small>{step.state}</small>
-              </span>
-            </Link>
-            {index < journey.length - 1 ? <span className={`journey-line ${step.complete ? "complete" : ""}`} /> : null}
-          </div>
-        ))}
-      </section>
 
-      <div className="dashboard-section-intro">
-        <div>
-          <span className="dashboard-section-kicker">Quick actions</span>
-          <h2>Manage Your Portal</h2>
-          <p>Use these shortcuts to communicate with your dispatcher, manage documents, and review billing.</p>
-        </div>
-      </div>
 
-      <section className="dashboard-quick-grid">
-        <Link className="dashboard-quick-card chat" href="/portal/chat">
-          <span className="quick-icon"><QuickIcon kind="chat" /></span>
-          <span><strong>Chat</strong><small>Discuss current or upcoming loads with your dispatcher.</small></span>
-          <b aria-hidden="true">{"\u203A"}</b>
-        </Link>
-        <Link className="dashboard-quick-card documents" href="/portal/documents">
-          <span className="quick-icon"><QuickIcon kind="documents" /></span>
-          <span><strong>Documents</strong><small>{missingDocuments ? `${missingDocuments} required file${missingDocuments === 1 ? "" : "s"} missing. Upload them to continue onboarding.` : "All required documents are complete."}</small></span>
-          <b aria-hidden="true">{"\u203A"}</b>
-        </Link>
-        <Link className="dashboard-quick-card invoices" href="/portal/invoices">
-          <span className="quick-icon"><QuickIcon kind="invoices" /></span>
-          <span><strong>Invoices</strong><small>{dueInvoiceCount ? `${dueInvoiceCount} due \u00B7 ${money(dueInvoiceTotal._sum.amountCents || 0)}. Review your billing status.` : "No due invoices. Your billing is up to date."}</small></span>
-          <b aria-hidden="true">{"\u203A"}</b>
-        </Link>
-      </section>
 
-      <div className="dashboard-section-intro">
-        <div>
-          <span className="dashboard-section-kicker">Latest overview</span>
-          <h2>Recent Activity & Trucker Snapshot</h2>
-          <p>See your latest portal actions and a quick summary of your company, equipment, package, and most recent load.</p>
-        </div>
-      </div>
 
-      <section className="dashboard-lower-grid">
-        <article className="soft-dashboard-panel">
-          <div className="soft-panel-heading">
-            <div><span>Today</span><h2>Recent Portal Activity</h2><p className="dashboard-card-help">Your latest uploads, messages, payments, and account updates.</p></div>
-            <Link href="/portal/profile">View profile</Link>
-          </div>
-          <div className="premium-activity-list">
-            {todayActivity.map((activity) => (
-              <div key={activity.id}>
-                <span className="activity-dot" />
-                <p><strong>{activity.action.replaceAll("_", " ")}</strong><small>{dateTime(activity.createdAt)}</small></p>
-              </div>
-            ))}
-            {!todayActivity.length ? <div className="premium-empty-state">No portal activity recorded today.</div> : null}
-          </div>
-        </article>
-
-        <article className="soft-dashboard-panel">
-          <div className="soft-panel-heading">
-            <div><span>Current operation</span><h2>Trucker Snapshot</h2><p className="dashboard-card-help">A quick overview of your current business setup and latest load.</p></div>
-            <Link href="/portal/loads">View loads</Link>
-          </div>
-          <div className="snapshot-grid">
-            <div><span>Company</span><strong>{profile.companyName || "Complete your profile"}</strong></div>
-            <div><span>Equipment</span><strong>{profile.equipmentType || "Not provided"}</strong></div>
-            <div><span>Package</span><strong>{profile.packageType || "Not provided"}</strong></div>
-            <div><span>Latest load</span><strong>{latestLoad?.loadRef || "No load assigned"}</strong></div>
-          </div>
-        </article>
-      </section>
     </>
   );
 }
-

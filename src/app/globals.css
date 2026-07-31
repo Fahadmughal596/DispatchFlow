@@ -1899,3 +1899,15 @@ body:has(.invoice-document) {
   font-size: 11px;
   line-height: 1.5;
 }
+/* Dispatcher mobile phone highlight */
+@media(max-width:760px){
+  .dispatcher-contact-stat{
+    border-color:rgba(70,174,255,.5)!important;
+    background:linear-gradient(135deg,rgba(20,105,220,.24),rgba(3,17,39,.56))!important;
+    box-shadow:0 8px 22px rgba(0,91,214,.16),inset 0 1px 0 rgba(255,255,255,.05)!important;
+  }
+  .dispatcher-contact-stat strong{
+    color:#8dcbff;
+    font-size:.92rem;
+  }
+}
