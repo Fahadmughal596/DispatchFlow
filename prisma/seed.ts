@@ -14,7 +14,7 @@ const db = new PrismaClient();
 const requiredDocuments = [
   "MC Permit",
   "Certificate of Insurance (COI)",
-  "Driver's License"
+  "W-9"
 ];
 
 async function main() {

@@ -3,7 +3,7 @@ import { Role } from "@prisma/client";
 export const REQUIRED_DOCUMENTS = [
   "MC Permit",
   "Certificate of Insurance (COI)",
-  "Driver's License"
+  "W-9"
 ] as const;
 
 export const ALLOWED_DOCUMENT_EXTENSIONS = [
