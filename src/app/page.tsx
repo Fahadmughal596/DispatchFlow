@@ -54,7 +54,7 @@ export default function LandingPage() {
             <span className="brand-mark">
               <Truck size={24} strokeWidth={2.4} />
             </span>
-            <span>DispatchFlow</span>
+            <span>Prime Union Trucking</span>
           </Link>
 
           <div className="nav-links">
@@ -85,7 +85,7 @@ export default function LandingPage() {
             </h1>
 
             <p>
-              DispatchFlow connects truckers with dispatch support in one clean
+              Prime Union Trucking connects truckers with dispatch support in one clean
               portal. Manage loads, documents, invoices, and communication
               without jumping between apps.
             </p>
@@ -195,7 +195,7 @@ export default function LandingPage() {
       <section className="how-section" id="how">
         <div className="section-heading">
           <span>Simple workflow</span>
-          <h2>How DispatchFlow works</h2>
+          <h2>How Prime Union Trucking works</h2>
         </div>
 
         <div className="steps">
@@ -234,7 +234,7 @@ export default function LandingPage() {
       <footer className="footer">
         <Link href="/" className="brand">
           <span className="brand-mark"><Truck size={22} strokeWidth={2.4} /></span>
-          <span>DispatchFlow</span>
+          <span>Prime Union Trucking</span>
         </Link>
         <p>Built for truckers. Backed by dispatchers.</p>
       </footer>

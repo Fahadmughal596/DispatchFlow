@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <aside className="auth-aside">
           <Link className="brand" href="/">
             <span className="brand-mark">DF</span>
-            <span>DispatchFlow<small>Secure portal access</small></span>
+            <span>Prime Union Trucking<small>Secure portal access</small></span>
           </Link>
           <div>
             <h2>Three portals.<br />One controlled workflow.</h2>

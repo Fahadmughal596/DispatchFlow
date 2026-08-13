@@ -8,17 +8,25 @@ export function money(cents: number, currency = "USD") {
 }
 
 export function date(value?: Date | string | null) {
-  if (!value) return "—";
+  if (!value) return "�";
   return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium"
+    timeZone: "America/New_York",
+    month: "2-digit",
+    day: "2-digit",
+    year: "numeric"
   }).format(new Date(value));
 }
 
 export function dateTime(value?: Date | string | null) {
-  if (!value) return "—";
+  if (!value) return "�";
   return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short"
+    timeZone: "America/New_York",
+    month: "2-digit",
+    day: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
   }).format(new Date(value));
 }
 

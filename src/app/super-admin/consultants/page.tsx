@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { createDispatcherAction, toggleDispatcherPauseAction, updateDispatcherControlsAction } from "@/actions/admin";
 import { Flash } from "@/components/flash";
 import { StatusBadge } from "@/components/status-badge";
+import { DispatcherPasswordForm } from "@/components/dispatcher-password-form";
 
 export default async function AdminConsultantsPage({ searchParams }: { searchParams: Promise<{ success?: string; error?: string }> }) {
   await requireRole("SUPER_ADMIN");
@@ -68,6 +69,7 @@ export default async function AdminConsultantsPage({ searchParams }: { searchPar
               
               <button className="btn btn-primary">Save Controls</button>
             </form>
+            <DispatcherPasswordForm userId={consultant.id} />
             <form action={toggleDispatcherPauseAction}>
               <input type="hidden" name="userId" value={consultant.id} />
               <button className="btn btn-secondary btn-sm" style={{ width: "100%" }}>{consultant.consultantProfile?.isPaused ? "Resume round-robin" : "Pause round-robin"}</button>

@@ -1,4 +1,4 @@
-export function StatusBadge({ value }: { value: string }) {
+export function StatusBadge({ value, label }: { value: string; label?: string }) {
   const normalized = value.toUpperCase();
   const tone =
     [
@@ -26,5 +26,5 @@ export function StatusBadge({ value }: { value: string }) {
           ? "badge-orange"
           : "badge-blue";
 
-  return <span className={`badge ${tone}`}>{value.replaceAll("_", " ")}</span>;
+  return <span className={`badge ${tone}`}>{label || value.replaceAll("_", " ")}</span>;
 }

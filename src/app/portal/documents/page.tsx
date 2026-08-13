@@ -1,4 +1,4 @@
-﻿import { requireRole } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { documentChecklist } from "@/lib/required-documents";
 import { truckerUploadDocumentAction } from "@/actions/documents";
@@ -104,7 +104,7 @@ export default async function TruckerDocumentsPage({
             const isCoi =
               item.type === "Certificate of Insurance (COI)";
             const isDriverLicense =
-              item.type === "Driver's License";
+              item.type === "W-9";
 
             return (
               <article
@@ -205,7 +205,7 @@ export default async function TruckerDocumentsPage({
                         ? "Upload MC Permit"
                         : isCoi
                           ? "Upload COI"
-                          : "Upload Driver License"}
+                          : "Upload W-9"}
                     </label>
 
                     <input

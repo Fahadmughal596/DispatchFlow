@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -108,19 +108,20 @@ model User {
   sessions                Session[]
   truckerProfile          TruckerProfile?
   consultantProfile       ConsultantProfile?
-  sentMessages            Message[]           @relation("MessageSender")
-  messageAttachments      MessageAttachment[] @relation("MessageAttachmentUploader")
-  uploadedDocuments       Document[]          @relation("DocumentUploader")
-  reviewedDocuments       Document[]          @relation("DocumentReviewer")
-  requestedDocuments      DocumentRequest[]   @relation("DocumentRequester")
-  createdInvoices         Invoice[]           @relation("InvoiceConsultant")
-  createdLoads            Load[]              @relation("LoadConsultant")
+  sentMessages            Message[]             @relation("MessageSender")
+  messageAttachments      MessageAttachment[]   @relation("MessageAttachmentUploader")
+  uploadedDocuments       Document[]            @relation("DocumentUploader")
+  reviewedDocuments       Document[]            @relation("DocumentReviewer")
+  requestedDocuments      DocumentRequest[]     @relation("DocumentRequester")
+  createdInvoices         Invoice[]             @relation("InvoiceConsultant")
+  createdLoads            Load[]                @relation("LoadConsultant")
   notifications           Notification[]
-  auditLogs               AuditLog[]          @relation("AuditActor")
-  assignedTruckers        TruckerProfile[]    @relation("AssignedConsultant")
-  assignedLeads           Lead[]              @relation("AssignedLeadConsultant")
-  consultantConversations Conversation[]      @relation("ConversationConsultant")
+  auditLogs               AuditLog[]            @relation("AuditActor")
+  assignedTruckers        TruckerProfile[]      @relation("AssignedConsultant")
+  assignedLeads           Lead[]                @relation("AssignedLeadConsultant")
+  consultantConversations Conversation[]        @relation("ConversationConsultant")
   uploadedLoadDocuments   LoadDocument[]
+  agreementAcceptances    AgreementAcceptance[]
 }
 
 model Session {
@@ -246,9 +247,10 @@ model Conversation {
   createdAt                DateTime  @default(now())
   updatedAt                DateTime  @updatedAt
 
-  trucker    TruckerProfile @relation(fields: [truckerId], references: [id], onDelete: Cascade)
-  consultant User           @relation("ConversationConsultant", fields: [consultantId], references: [id], onDelete: Cascade)
-  messages   Message[]
+  trucker       TruckerProfile @relation(fields: [truckerId], references: [id], onDelete: Cascade)
+  consultant    User           @relation("ConversationConsultant", fields: [consultantId], references: [id], onDelete: Cascade)
+  messages      Message[]
+  notifications Notification[]
 
   @@unique([truckerId, consultantId])
   @@index([consultantId, lastMessageAt])
@@ -262,9 +264,10 @@ model Message {
   sentAt         DateTime  @default(now())
   readAt         DateTime?
 
-  conversation Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender       User                @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
-  attachments  MessageAttachment[]
+  conversation  Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender        User                @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  attachments   MessageAttachment[]
+  notifications Notification[]
 
   @@index([conversationId, sentAt])
 }
@@ -418,6 +421,26 @@ model Agreement {
   invoice Invoice        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 }
 
+// Signup acceptance is intentionally distinct from Agreement, which is tied to
+// a first-payment invoice and must remain available for its existing workflow.
+model AgreementAcceptance {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  agreementType  String
+  version        String
+  acceptedAt     DateTime @default(now())
+  ipAddress      String?
+  userAgent      String?  @db.Text
+  acceptanceCode String   @unique
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, agreementType, version])
+  @@index([userId, acceptedAt])
+  @@index([agreementType, version])
+}
+
 model Load {
   id               Int        @id @default(autoincrement())
   truckerId        Int
@@ -461,17 +484,27 @@ model LoadDocument {
 }
 
 model Notification {
-  id        String    @id @default(cuid())
-  userId    Int
-  title     String
-  message   String    @db.Text
-  url       String?
-  readAt    DateTime?
-  createdAt DateTime  @default(now())
+  id             String    @id @default(cuid())
+  userId         Int
+  type           String    @default("GENERAL")
+  title          String
+  message        String    @db.Text
+  url            String?
+  conversationId Int?
+  messageId      Int?
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  chatMessage  Message?      @relation(fields: [messageId], references: [id], onDelete: SetNull)
 
+  @@unique([userId, messageId])
   @@index([userId, readAt, createdAt])
+  @@index([userId, readAt, type, createdAt])
+  @@index([type, createdAt])
+  @@index([conversationId])
+  @@index([messageId])
 }
 
 model AuditLog {

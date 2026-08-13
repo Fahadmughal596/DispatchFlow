@@ -3,6 +3,7 @@ import { signupAction } from "@/actions/auth";
 import { redirectAuthenticated } from "@/lib/auth";
 import { Flash } from "@/components/flash";
 import { PasswordField } from "@/components/password-field";
+import { SignupDispatchServiceAgreementCheckbox } from "@/components/signup-dispatch-service-agreement-checkbox";
 
 export default async function SignupPage({
   searchParams
@@ -18,7 +19,7 @@ export default async function SignupPage({
         <span className="auth-kicker">Trucker registration</span>
         <h1>Create your account</h1>
         <p>
-          Choose a username that will appear inside your DispatchFlow portal
+          Choose a username that will appear inside your Prime Union Trucking portal
           instead of your email address.
         </p>
       </div>
@@ -104,6 +105,8 @@ export default async function SignupPage({
               .
             </span>
           </label>
+
+          <SignupDispatchServiceAgreementCheckbox />
         </div>
 
         <button className="btn btn-primary auth-submit-button">

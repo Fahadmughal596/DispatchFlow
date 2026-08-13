@@ -53,6 +53,47 @@ const consultantOnboardingSchema = z.object({
   bio: z.string().min(10).max(2000),
 });
 
+const truckerContactSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your full name.").max(120),
+  phone: z.string().trim().min(5, "Please enter a valid phone number.").max(40)
+});
+
+export type TruckerContactState = {
+  success: boolean;
+  error?: string;
+};
+
+export async function saveTruckerContactAction(
+  _previousState: TruckerContactState,
+  formData: FormData
+): Promise<TruckerContactState> {
+  const user = await requireUser();
+  if (user.role !== "TRUCKER") {
+    return { success: false, error: "This form is only available to truckers." };
+  }
+
+  const parsed = truckerContactSchema.safeParse({
+    name: formData.get("name"),
+    phone: formData.get("phone")
+  });
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message || "Please enter your name and phone number."
+    };
+  }
+
+  await db.user.update({
+    where: { id: user.id },
+    data: parsed.data
+  });
+
+  await audit(user.id, "TRUCKER_CONTACT_UPDATED", "User", user.id);
+  revalidatePath("/portal", "layout");
+  return { success: true };
+}
+
 export async function completeTruckerOnboardingAction(formData: FormData) {
   const user = await requireUser();
   if (user.role !== "TRUCKER" || !user.truckerProfile) redirect("/");

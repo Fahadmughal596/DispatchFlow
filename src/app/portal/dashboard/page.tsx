@@ -1,9 +1,11 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { documentChecklist } from "@/lib/required-documents";
 import { Flash } from "@/components/flash";
 import { dateTime, money } from "@/lib/utils";
+import { PresenceIndicator } from "@/components/presence-indicator";
+import { TruckerProfilePopup } from "@/components/trucker-profile-popup";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -63,6 +65,7 @@ function rangeFor(query: DashboardQuery) {
 
 function shortDate(value: Date) {
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
     month: "short",
     day: "numeric"
   }).format(value);
@@ -215,18 +218,20 @@ export default async function TruckerDashboard({
   const latestLoad = full.loads[0];
   const dispatcher = full.assignedConsultant;
   const dispatcherProfile = dispatcher?.consultantProfile;
-  const dispatcherOnline = Boolean(
-    dispatcher?.lastLoginAt && Date.now() - dispatcher.lastLoginAt.getTime() <= 15 * 60 * 1000
-  );
   const dispatcherStatus = dispatcherProfile?.isPaused || dispatcher?.status === "PAUSED"
     ? "Paused"
     : dispatcher?.status === "DISABLED"
       ? "Disabled"
-      : dispatcherOnline
-        ? "Online"
-        : "Active";
+      : "Active";
   const dispatcherTotalLoads = (dispatcherProfile?.initialLoadCount || 0) + (dispatcher?._count.createdLoads || 0);
   const dispatcherPastRevenueCents = 0;
+
+  const equipmentOptions = await db.equipmentCategory.findMany({
+    where: { isActive: true },
+    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true, commissionBps: true }
+  });
+
 const journey = [
     { label: "Signup", state: "Complete", complete: true, current: false, href: "/portal/profile" },
     { label: "Contact", state: contactComplete ? "Complete" : "Pending", complete: contactComplete, current: !contactComplete, href: "/portal/chat" },
@@ -236,6 +241,14 @@ const journey = [
 
   return (
     <>
+      <TruckerProfilePopup
+        name={user.name}
+        email={user.email}
+        phone={user.phone}
+        error={query.profileError}
+        equipmentOptions={equipmentOptions}
+      />
+
       <style>{`
         .trucker-dashboard-hero { position:relative; overflow:visible; }
         .dashboard-filter-row {
@@ -661,14 +674,56 @@ const journey = [
       <section className="trucker-dashboard-hero">
         <div className="trucker-hero-copy">
           <span className="trucker-hero-kicker">Trucker Portal</span>
-          <h1>Welcome, {(user.username || user.name).split(" ")[0]} <span aria-hidden="true">&#128075;</span></h1>
+          <h1>Welcome, {user.name.trim().split(/\s+/)[0]} <span aria-hidden="true">&#128075;</span></h1>
           <p>Track your dispatcher, business performance, onboarding progress, and daily portal activity from one place.</p>
-          <span className={`account-status-pill ${activeComplete ? "active" : "onboarding"}`}>
+          <span hidden className={`account-status-pill ${activeComplete ? "active" : "onboarding"}`}>
             {activeComplete ? "Active" : "Account setup in progress"}
           </span>
         </div>
 
       </section>
+
+      <div className="dashboard-section-intro">
+        <div>
+          <span className="dashboard-section-kicker">Your support team</span>
+          <h2>Assigned Dispatcher</h2>
+          <p>Your dispatcher manages load coordination, communication, and day-to-day dispatch support for your business.</p>
+        </div>
+      </div>
+
+      {dispatcher ? (
+        <section className="dispatcher-showcase-card" aria-label="Assigned dispatcher profile">
+          <div className="dispatcher-showcase-main">
+            <div className="dispatcher-showcase-avatar" aria-label="Assigned dispatcher">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            </div>
+
+            <div className="dispatcher-showcase-identity">
+              <span className="dispatcher-showcase-label">Your Dispatcher / Consultant / Copilot</span>
+              <h3>{dispatcher.name}</h3>
+              <p>Your dedicated contact for load coordination, rate support, paperwork, and daily dispatch communication.</p>
+            </div>
+
+            <Link className="dispatcher-showcase-chat" href="/portal/chat">
+              <QuickIcon kind="chat" />
+              <span>Chat</span>
+            </Link>
+          </div>
+
+          <div className="dispatcher-showcase-stats">
+            <div><span>Expertise</span><strong>{dispatcherProfile?.specialty || "Not provided"}</strong></div>
+            <div><span>Contact Number</span><strong>{dispatcherProfile?.phone || dispatcher.phone || "Not provided"}</strong></div>
+            <div><span>Availability</span><strong>{dispatcherStatus}</strong><PresenceIndicator userId={dispatcher.id} /></div>
+            <div><span>Total Loads</span><strong>{dispatcherTotalLoads}</strong></div>
+            <div><span>Service Duration</span><strong>{dispatcherProfile?.serviceDuration || "Not provided"}</strong></div>
+            <div><span>Past Revenue</span><strong>{money(dispatcherPastRevenueCents)}</strong></div>
+          </div>
+        </section>
+      ) : (
+        <div className="premium-empty-alert dispatcher-showcase-card">
+          Your dispatcher will be assigned shortly.
+        </div>
+      )}
 
       <section
         className="trucker-load-status-grid"
@@ -743,49 +798,6 @@ const journey = [
         </Link>
       </section>
 
-      <div className="dashboard-section-intro">
-        <div>
-          <span className="dashboard-section-kicker">Your support team</span>
-          <h2>Assigned Dispatcher</h2>
-          <p>Your dispatcher manages load coordination, communication, and day-to-day dispatch support for your business.</p>
-        </div>
-      </div>
-
-      {dispatcher ? (
-        <section className="dispatcher-showcase-card" aria-label="Assigned dispatcher profile">
-          <div className="dispatcher-showcase-main">
-            <div className="dispatcher-showcase-avatar" aria-label="Assigned dispatcher">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-              {dispatcherOnline ? <span className="dispatcher-online-dot" aria-label="Dispatcher online" /> : null}
-            </div>
-
-            <div className="dispatcher-showcase-identity">
-              <span className="dispatcher-showcase-label">Your Dispatcher / Consultant / Copilot</span>
-              <h3>{dispatcher.name}</h3>
-              <p>Your dedicated contact for load coordination, rate support, paperwork, and daily dispatch communication.</p>
-            </div>
-
-            <Link className="dispatcher-showcase-chat" href="/portal/chat">
-              <QuickIcon kind="chat" />
-              <span>Chat</span>
-            </Link>
-          </div>
-
-          <div className="dispatcher-showcase-stats">
-            <div><span>Expertise</span><strong>{dispatcherProfile?.specialty || "Not provided"}</strong></div>
-            <div><span>Contact Number</span><strong>{dispatcherProfile?.phone || dispatcher.phone || "Not provided"}</strong></div>
-            <div><span>Status</span><strong>{dispatcherStatus}</strong></div>
-            <div><span>Total Loads</span><strong>{dispatcherTotalLoads}</strong></div>
-            <div><span>Service Duration</span><strong>{dispatcherProfile?.serviceDuration || "Not provided"}</strong></div>
-            <div><span>Past Revenue</span><strong>{money(dispatcherPastRevenueCents)}</strong></div>
-          </div>
-        </section>
-      ) : (
-        <div className="premium-empty-alert dispatcher-showcase-card">
-          Your dispatcher will be assigned shortly.
-        </div>
-      )}
-
       {dueInvoiceCount ? (
         <section
           className="invoice-payment-required"
@@ -813,37 +825,6 @@ const journey = [
           </Link>
         </section>
       ) : null}
-
-      <div className="dashboard-section-intro">
-        <div>
-          <span className="dashboard-section-kicker">Reporting period</span>
-          <h2>Performance Filters</h2>
-          <p>Choose a period or custom date range to update the revenue, loads, and average load value shown below.</p>
-        </div>
-      </div>
-
-      <section className="dashboard-filter-row" aria-label="Dashboard filters">
-        <div className="dashboard-range-controls">
-          <div className="range-tabs" aria-label="Dashboard period">
-            <Link className={selectedRange.key === "week" ? "active" : ""} href="?period=week">This Week</Link>
-            <Link className={selectedRange.key === "month" ? "active" : ""} href="?period=month">Month</Link>
-            <Link className={selectedRange.key === "six-months" ? "active" : ""} href="?period=six-months">Last 6 Months</Link>
-          </div>
-
-          <details className="dashboard-date-filter dashboard-date-filter-fix">
-            <summary>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-              <span>{shortDate(selectedRange.start)} &ndash; {shortDate(selectedRange.end)}</span>
-              <span aria-hidden="true">&#8964;</span>
-            </summary>
-            <form className="dashboard-date-popover" method="get">
-              <label>From<input type="date" name="from" defaultValue={query.from} /></label>
-              <label>To<input type="date" name="to" defaultValue={query.to} /></label>
-              <button className="btn btn-primary btn-sm" type="submit">Apply dates</button>
-            </form>
-          </details>
-        </div>
-      </section>
 
       <section className="dashboard-metric-grid" aria-label="Performance summary">
         <article className="dashboard-metric-card">
@@ -876,6 +857,40 @@ const journey = [
           </div>
         </article>
       </section>
+
+      <div hidden data-dashboard-hidden-sections>
+      <div className="dashboard-section-intro">
+        <div>
+          <span className="dashboard-section-kicker">Reporting period</span>
+          <h2>Performance Filters</h2>
+          <p>Choose a period or custom date range to update the revenue, loads, and average load value shown below.</p>
+        </div>
+      </div>
+
+      <section className="dashboard-filter-row" aria-label="Dashboard filters">
+        <div className="dashboard-range-controls">
+          <div className="range-tabs" aria-label="Dashboard period">
+            <Link className={selectedRange.key === "week" ? "active" : ""} href="?period=week">This Week</Link>
+            <Link className={selectedRange.key === "month" ? "active" : ""} href="?period=month">Month</Link>
+            <Link className={selectedRange.key === "six-months" ? "active" : ""} href="?period=six-months">Last 6 Months</Link>
+          </div>
+
+          <details className="dashboard-date-filter dashboard-date-filter-fix">
+            <summary>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+              <span>{shortDate(selectedRange.start)} &ndash; {shortDate(selectedRange.end)}</span>
+              <span aria-hidden="true">&#8964;</span>
+            </summary>
+            <form className="dashboard-date-popover" method="get">
+              <label>From<input type="date" name="from" defaultValue={query.from} /></label>
+              <label>To<input type="date" name="to" defaultValue={query.to} /></label>
+              <button className="btn btn-primary btn-sm" type="submit">Apply dates</button>
+            </form>
+          </details>
+        </div>
+      </section>
+
+
 
       <div className="dashboard-section-intro">
         <div>
@@ -966,6 +981,7 @@ const journey = [
           </div>
         </article>
       </section>
+      </div>
     </>
   );
 }

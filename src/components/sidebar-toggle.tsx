@@ -19,7 +19,11 @@ export function SidebarToggle() {
   }, []);
 
   useEffect(() => {
-    applySidebarState(false);
+    const frameId = window.requestAnimationFrame(() => {
+      applySidebarState(false);
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
   }, [pathname, applySidebarState]);
 
   useEffect(() => {

@@ -50,6 +50,7 @@ function dashboardEndOfDay(value: Date) {
 
 function shortDashboardDate(value: Date) {
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
     month: "short",
     day: "numeric",
     year: "numeric"

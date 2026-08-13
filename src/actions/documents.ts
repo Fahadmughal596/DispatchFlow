@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -41,7 +41,7 @@ async function upsertRequiredDocument(userId: number, truckerId: number, raw: Re
     const isMcPermit = parsed.data.type === "MC Permit";
     const isCoi = parsed.data.type === "Certificate of Insurance (COI)";
     const isDriverLicense =
-      parsed.data.type === "Driver's License";
+      parsed.data.type === "W-9";
 
     const values = {
       truckerId,

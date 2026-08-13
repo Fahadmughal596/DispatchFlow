@@ -4,16 +4,24 @@ import { ChatPanel } from "@/components/chat-panel";
 
 export default async function TruckerChatPage() {
   const user = await requireRole("TRUCKER");
-  const conversation = await db.conversation.findFirst({
-    where: { trucker: { userId: user.id } },
+  const assignedConsultantId =
+    user.truckerProfile?.assignedConsultantId;
+
+  const conversation = assignedConsultantId
+    ? await db.conversation.findFirst({
+        where: {
+          trucker: { userId: user.id },
+          consultantId: assignedConsultantId
+        },
     include: {
       consultant: true,
       messages: {
         include: { sender: true, attachments: true },
         orderBy: { sentAt: "asc" }
       }
-    }
-  });
+        }
+      })
+    : null;
 
   return (
     <>

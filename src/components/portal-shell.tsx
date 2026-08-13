@@ -2,13 +2,14 @@ import Link from "next/link";
 import { Role } from "@prisma/client";
 import type { AuthenticatedUser } from "@/lib/auth";
 import { logoutAction } from "@/actions/auth";
-import { openNotificationAction } from "@/actions/notifications";
 import { NavLinks, type NavItem } from "@/components/nav-links";
 import { SidebarToggle } from "@/components/sidebar-toggle";
 import { ROLE_LABEL } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { missingDocumentSummary } from "@/lib/required-documents";
 import { money } from "@/lib/utils";
+import { RealtimeStatus } from "@/components/realtime-status";
+import { RealtimeNotifications } from "@/components/realtime-notifications";
 
 function roleItems(
   role: Role,
@@ -43,6 +44,7 @@ function roleItems(
   return [
     { href: "/super-admin/dashboard", label: "Dashboard", icon: "DB" },
     { href: "/super-admin/users", label: "All Users", icon: "US" },
+    { href: "/super-admin/agreements", label: "Agreements", icon: "AG" },
     { href: "/super-admin/consultants", label: "Consultants", icon: "CO" },
     { href: "/super-admin/leads", label: "Leads & Assignment", icon: "LE" },
     { href: "/super-admin/chats", label: "Chat Audit", icon: "CH" },
@@ -99,6 +101,12 @@ export async function PortalShell({
     orderBy: { createdAt: "desc" },
     take: 5
   });
+  const chatUnreadCount = await db.notification.count({
+    where: { userId: user.id, readAt: null, type: "CHAT_MESSAGE" }
+  });
+  const unreadNotificationCount = await db.notification.count({
+    where: { userId: user.id, readAt: null }
+  });
 
   const unpaidInvoices =
     user.role === "TRUCKER" && user.truckerProfile
@@ -150,9 +158,9 @@ export async function PortalShell({
   const isTrucker = user.role === "TRUCKER";
   const isConsultant = user.role === "CONSULTANT_DISPATCHER";
   const items = isTrucker
-    ? roleItems(user.role, summary.missingCount, invoiceActionCount)
+    ? roleItems(user.role, summary.missingCount, invoiceActionCount).map((item) => item.label === "Chat" ? { ...item, badge: chatUnreadCount } : item)
     : [
-        ...roleItems(user.role, summary.missingCount, invoiceActionCount),
+        ...roleItems(user.role, summary.missingCount, invoiceActionCount).map((item) => item.label === "Chat" ? { ...item, badge: chatUnreadCount } : item),
         { href: t2fUrl, label: "Open / Connect T2F", icon: "T2", external: true }
       ];
 
@@ -185,7 +193,7 @@ export async function PortalShell({
             <span className="dispatchflow-logo-road" />
           </span>
           <span className="dispatchflow-wordmark">
-            Dispatch<span>Flow</span>
+            Prime Union <span>Trucking</span>
             <small>{ROLE_LABEL[user.role]}</small>
           </span>
         </Link>
@@ -216,9 +224,9 @@ export async function PortalShell({
 
         <div className="sidebar-bottom">
           <div className="user-mini">
-            <div className="avatar">{(user.username || user.name).slice(0, 1).toUpperCase()}</div>
+            <div className="avatar">{user.name.trim().slice(0, 1).toUpperCase()}</div>
             <div>
-              <strong>{user.username || user.name}</strong>
+              <strong>{user.name}</strong>
               <span>{ROLE_LABEL[user.role]}</span>
             </div>
           </div>
@@ -238,68 +246,18 @@ export async function PortalShell({
           </div>
 
           <div className="top-actions">
-            <details className="notification-details">
-              <summary
-                className="notification-btn"
-                aria-label="Notifications"
-                title="Notifications"
-              >
-                <BellIcon />
-                {notifications.length +
-                  (summary.missingCount ? 1 : 0) +
-                  (unpaidInvoiceCount ? 1 : 0) >
-                0 ? (
-                  <span className="notification-count">
-                    {notifications.length +
-                      (summary.missingCount ? 1 : 0) +
-                      (unpaidInvoiceCount ? 1 : 0)}
-                  </span>
-                ) : null}
-              </summary>
-              <div className="card notification-menu">
-                <div className="card-title"><h3>Notifications</h3></div>
-
-                {isTrucker && unpaidInvoiceCount ? (
-                  <Link
-                    className="modal-like required-alert payment-required-notification"
-                    style={{ display: "block", marginBottom: 8 }}
-                    href="/portal/payments?view=due"
-                  >
-                    <strong>Payment required</strong>
-                    <div className="text-muted text-small">
-                      {unpaidInvoiceCount} unpaid invoice
-                      {unpaidInvoiceCount === 1 ? "" : "s"} totaling{" "}
-                      {money(unpaidInvoiceTotal)}. Review and pay now.
-                    </div>
-                  </Link>
-                ) : null}
-
-                {summary.missingCount ? (
-                  <Link className="modal-like required-alert" style={{ display: "block", marginBottom: 8 }} href={summary.url}>
-                    <strong>Required documents missing</strong>
-                    <div className="text-muted text-small">{summary.message}</div>
-                  </Link>
-                ) : null}
-                {notifications.map((notification) => (
-                  <form action={openNotificationAction} key={notification.id}>
-                    <input type="hidden" name="id" value={notification.id} />
-                    <button className="conversation-link notification-row">
-                      <span>
-                        <strong>{notification.title}</strong>
-                        <span>{notification.message}</span>
-                      </span>
-                    </button>
-                  </form>
-                ))}
-                {!notifications.length &&
-                !summary.missingCount &&
-                !unpaidInvoiceCount ? (
-                  <div className="text-muted text-small">
-                    No unread notifications.
-                  </div>
-                ) : null}
-              </div>
-            </details>
+            <RealtimeStatus />
+            <RealtimeNotifications
+              initialNotifications={notifications.map((notification) => ({ ...notification, createdAt: notification.createdAt.toISOString() }))}
+              initialUnreadCount={unreadNotificationCount}
+              initialChatUnreadCount={chatUnreadCount}
+              missingCount={summary.missingCount}
+              missingUrl={summary.url}
+              missingMessage={summary.message}
+              unpaidInvoiceCount={unpaidInvoiceCount}
+              unpaidInvoiceTotal={money(unpaidInvoiceTotal)}
+              isTrucker={isTrucker}
+            />
 
             {isTrucker || isConsultant ? (
               <details className="user-menu-details">
@@ -308,7 +266,7 @@ export async function PortalShell({
                   <span className="top-user-chevron">&#8964;</span>
                 </summary>
                 <div className="card top-user-menu">
-                  <strong>{user.username || user.name}</strong>
+                  <strong>{user.name}</strong>
                   <span>{ROLE_LABEL[user.role]}</span>
                   <Link href={isTrucker ? "/portal/profile" : "/consultant/profile"}>Account settings</Link>
                   <form action={logoutAction}>

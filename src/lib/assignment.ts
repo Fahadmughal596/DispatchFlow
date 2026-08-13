@@ -162,6 +162,8 @@ export async function reassignLead(
         consultantId: newConsultantId
       }
     });
+
+    // Preserve previous dispatcher conversations and their message history.
     await tx.notification.create({
       data: {
         userId: newConsultantId,
