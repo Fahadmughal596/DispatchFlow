@@ -15,6 +15,12 @@ import {
 import { assignRoundRobin } from "@/lib/assignment";
 import { ensureRequiredDocumentRequests } from "@/lib/required-documents";
 import { audit } from "@/lib/audit";
+import {
+  checkLoginRateLimit,
+  checkSignupRateLimit,
+  recordFailedLogin,
+  recordSignupAttempt
+} from "@/lib/auth-rate-limit";
 
 const loginSchema = z.object({
   identifier: z.string().trim().min(1),
@@ -32,8 +38,14 @@ const signupSchema = z.object({
       "Username may only contain letters, numbers, dots, dashes and underscores."
     ),
   email: z.string().email(),
-  password: z.string().min(8).max(100),
-  passwordConfirmation: z.string().min(8).max(100),
+  password: z
+    .string()
+    .min(10, "Password must contain at least 10 characters.")
+    .max(100)
+    .regex(/[A-Z]/, "Password must include an uppercase letter.")
+    .regex(/[a-z]/, "Password must include a lowercase letter.")
+    .regex(/[0-9]/, "Password must include a number."),
+  passwordConfirmation: z.string().min(10).max(100),
   termsAccepted: z.literal("on", {
     message: "You must accept the Terms & Conditions."
   }),
@@ -79,6 +91,11 @@ export async function loginAction(formData: FormData) {
 
   const identifier = parsed.data.identifier.toLowerCase();
 
+  const loginAttempt = await checkLoginRateLimit(identifier);
+  if (!loginAttempt.allowed) {
+    redirect("/login?error=Too+many+login+attempts.+Please+try+again+in+15+minutes.");
+  }
+
   const user = await db.user.findFirst({
     where: {
       OR: [
@@ -95,6 +112,7 @@ export async function loginAction(formData: FormData) {
     !user.passwordHash ||
     !(await bcrypt.compare(parsed.data.password, user.passwordHash))
   ) {
+    await recordFailedLogin(loginAttempt.keys);
     redirect("/login?error=Incorrect+username,+email+or+password.");
   }
 
@@ -117,12 +135,18 @@ export async function signupAction(formData: FormData) {
   const email = parsed.data.email.toLowerCase();
   const username = parsed.data.username.toLowerCase();
 
+  const signupAttempt = await checkSignupRateLimit(email);
+  if (!signupAttempt.allowed) {
+    redirect("/signup?error=Too+many+signup+attempts.+Please+try+again+later.");
+  }
+  await recordSignupAttempt(signupAttempt.keys);
+
   const existingEmail = await db.user.findUnique({
     where: { email }
   });
 
   if (existingEmail) {
-    redirect("/signup?error=An+account+with+this+email+already+exists.");
+    redirect("/signup?error=Unable+to+create+an+account+with+these+details.");
   }
 
   const existingUsername = await db.user.findUnique({
@@ -130,7 +154,7 @@ export async function signupAction(formData: FormData) {
   });
 
   if (existingUsername) {
-    redirect("/signup?error=This+username+is+already+taken.");
+    redirect("/signup?error=Unable+to+create+an+account+with+these+details.");
   }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);

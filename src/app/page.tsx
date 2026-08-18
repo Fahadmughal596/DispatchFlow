@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -52,7 +53,14 @@ export default function LandingPage() {
         <nav className="navbar">
           <Link href="/" className="brand">
             <span className="brand-mark">
-              <Truck size={24} strokeWidth={2.4} />
+              <Image
+                src="/images/prime-union-trucking-icon.png"
+                alt=""
+                width={42}
+                height={42}
+                priority
+                className="brand-logo-icon"
+              />
             </span>
             <span>Prime Union Trucking</span>
           </Link>
@@ -65,8 +73,11 @@ export default function LandingPage() {
           </div>
 
           <div className="nav-actions">
-            <Link href="/login" className="nav-cta single-login">
-              Login / Sign In
+            <Link href="/signup" className="nav-login">
+              Get Started
+            </Link>
+            <Link href="/login" className="nav-cta">
+              Portal Login
             </Link>
           </div>
         </nav>
@@ -192,6 +203,57 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="fleet-growth" id="growth">
+        <div className="fleet-growth-copy">
+          <span className="fleet-growth-kicker">From owner-operator to fleet owner</span>
+          <h2>Let’s Turn Your Truck Into a <strong>Fleet.</strong></h2>
+          <p>
+            Prime Union Trucking helps owner-operators build stronger, more
+            organized operations through dispatch strategy, load planning,
+            document support, invoice visibility, and direct communication—all
+            from one secure portal.
+          </p>
+
+          <div className="fleet-growth-actions">
+            <Link href="/signup" className="primary-btn">
+              Start Your Journey <ArrowRight size={20} />
+            </Link>
+            <a
+              href="mailto:primeuniontrucking1@gmail.com"
+              className="secondary-btn"
+            >
+              Talk to Our Team
+            </a>
+          </div>
+        </div>
+
+        <div className="fleet-growth-points">
+          <article>
+            <span>01</span>
+            <div>
+              <h3>Better Dispatch Strategy</h3>
+              <p>Build a more organized approach to loads, routes, communication, and daily operations.</p>
+            </div>
+          </article>
+
+          <article>
+            <span>02</span>
+            <div>
+              <h3>Consistent Operations</h3>
+              <p>Keep documents, invoices, load updates, and dispatcher communication together.</p>
+            </div>
+          </article>
+
+          <article>
+            <span>03</span>
+            <div>
+              <h3>Built to Scale</h3>
+              <p>Create a stronger operating foundation as your trucking business grows.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section className="how-section" id="how">
         <div className="section-heading">
           <span>Simple workflow</span>
@@ -227,16 +289,51 @@ export default function LandingPage() {
           </p>
         </div>
         <Link href="/login" className="primary-btn">
-          Login Free <ArrowRight size={20} />
+          Create Your Account <ArrowRight size={20} />
         </Link>
       </section>
 
       <footer className="footer">
-        <Link href="/" className="brand">
-          <span className="brand-mark"><Truck size={22} strokeWidth={2.4} /></span>
-          <span>Prime Union Trucking</span>
-        </Link>
-        <p>Built for truckers. Backed by dispatchers.</p>
+        <div className="footer-inner">
+          <div className="footer-company">
+            <Link href="/" className="footer-brand-logo" aria-label="Prime Union Trucking home">
+              <Image
+                src="/images/prime-union-trucking-wordmark.png"
+                alt="Prime Union Trucking"
+                width={1000}
+                height={834}
+                className="footer-wordmark"
+              />
+            </Link>
+            <p>
+              Dispatch support and a secure operating portal designed to help
+              owner-operators stay organized, informed, and ready to grow.
+            </p>
+            <a className="footer-email" href="mailto:primeuniontrucking1@gmail.com">
+              primeuniontrucking1@gmail.com
+            </a>
+          </div>
+
+          <div className="footer-column">
+            <h3>Explore</h3>
+            <a href="#features">Portal Features</a>
+            <a href="#growth">Grow Your Operation</a>
+            <a href="#how">How It Works</a>
+            <a href="#contact">Contact</a>
+          </div>
+
+          <div className="footer-column">
+            <h3>Portal</h3>
+            <Link href="/signup">Create Account</Link>
+            <Link href="/login">Portal Login</Link>
+            <Link href="/dispatch-service-agreement">Service Agreement</Link>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <span>© 2026 Prime Union Trucking. All rights reserved.</span>
+          <span>Secure portal • Mobile ready • Direct dispatcher support</span>
+        </div>
       </footer>
 
       <style>{`
@@ -308,13 +405,21 @@ export default function LandingPage() {
         }
 
         .brand-mark {
-          width: 42px;
-          height: 42px;
+          width: 48px;
+          height: 48px;
           display: grid;
           place-items: center;
           border-radius: 14px;
-          background: linear-gradient(135deg, #8b5cf6, #d946ef);
-          box-shadow: 0 0 34px rgba(168, 85, 247, 0.45);
+          overflow: hidden;
+          background: #051027;
+          border: 1px solid rgba(56,189,248,.28);
+          box-shadow: 0 0 34px rgba(14,116,204,.25);
+        }
+
+        .brand-logo-icon {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
         }
 
         .nav-links { display: flex; align-items: center; gap: 34px; color: rgba(255,255,255,.86); font-weight: 700; }
@@ -548,7 +653,7 @@ export default function LandingPage() {
         .strip-item h3 { margin: 0 0 6px; font-size: 18px; }
         .strip-item p { margin: 0; color: rgba(255,255,255,.7); line-height: 1.45; }
 
-        .trust-section, .how-section, .final-cta, .footer {
+        .trust-section, .fleet-growth, .how-section, .final-cta {
           width: min(1180px, calc(100% - 40px));
           margin-inline: auto;
         }
@@ -566,6 +671,96 @@ export default function LandingPage() {
         .trust-stats strong, .trust-stats span { display: block; }
         .trust-stats strong { font-size: 24px; margin-bottom: 4px; }
         .trust-stats span, .step-card p, .final-cta p, .footer p { color: rgba(255,255,255,.68); }
+
+        .fleet-growth {
+          margin-top: 46px;
+          padding: 54px;
+          display: grid;
+          grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr);
+          gap: 50px;
+          align-items: center;
+          border-radius: 28px;
+          border: 1px solid rgba(255,255,255,.14);
+          background:
+            radial-gradient(circle at 12% 12%, rgba(168,85,247,.22), transparent 34%),
+            radial-gradient(circle at 88% 84%, rgba(56,189,248,.14), transparent 32%),
+            rgba(255,255,255,.045);
+          box-shadow: 0 30px 90px rgba(0,0,0,.28);
+        }
+
+        .fleet-growth-kicker {
+          color: #d8b4fe;
+          text-transform: uppercase;
+          letter-spacing: .16em;
+          font-size: 12px;
+          font-weight: 900;
+        }
+
+        .fleet-growth h2 {
+          margin: 14px 0 20px;
+          max-width: 680px;
+          font-size: clamp(42px, 5.4vw, 72px);
+          line-height: 1;
+          letter-spacing: -.06em;
+        }
+
+        .fleet-growth h2 strong {
+          color: #d946ef;
+          font-weight: inherit;
+        }
+
+        .fleet-growth-copy > p {
+          max-width: 650px;
+          margin: 0;
+          color: rgba(255,255,255,.74);
+          font-size: 18px;
+          line-height: 1.7;
+        }
+
+        .fleet-growth-actions {
+          display: flex;
+          gap: 14px;
+          flex-wrap: wrap;
+          margin-top: 30px;
+        }
+
+        .fleet-growth-points {
+          display: grid;
+          gap: 14px;
+        }
+
+        .fleet-growth-points article {
+          display: grid;
+          grid-template-columns: 48px 1fr;
+          gap: 16px;
+          padding: 20px;
+          border-radius: 18px;
+          background: rgba(8,13,32,.62);
+          border: 1px solid rgba(255,255,255,.11);
+        }
+
+        .fleet-growth-points article > span {
+          width: 48px;
+          height: 48px;
+          display: grid;
+          place-items: center;
+          border-radius: 15px;
+          color: #f0abfc;
+          background: rgba(168,85,247,.16);
+          border: 1px solid rgba(216,180,254,.24);
+          font-weight: 900;
+        }
+
+        .fleet-growth-points h3 {
+          margin: 1px 0 7px;
+          font-size: 19px;
+        }
+
+        .fleet-growth-points p {
+          margin: 0;
+          color: rgba(255,255,255,.65);
+          line-height: 1.55;
+        }
 
         .how-section { padding: 42px 0 42px; }
         .section-heading { text-align: center; margin-bottom: 28px; }
@@ -619,10 +814,83 @@ export default function LandingPage() {
         .final-cta p { max-width: 560px; font-size: 18px; line-height: 1.65; }
 
         .footer {
-          padding: 38px 0 50px;
+          width: 100%;
+          margin-top: 70px;
+          padding: 58px 0 24px;
+          border-top: 1px solid rgba(255,255,255,.12);
+          background: rgba(2,5,13,.78);
+        }
+
+        .footer-inner, .footer-bottom {
+          width: min(1180px, calc(100% - 40px));
+          margin-inline: auto;
+        }
+
+        .footer-inner {
+          display: grid;
+          grid-template-columns: 1.5fr .7fr .7fr;
+          gap: 70px;
+          padding-bottom: 46px;
+        }
+
+        .footer-brand-logo {
+          display: block;
+          width: min(100%, 280px);
+          text-decoration: none;
+        }
+
+        .footer-wordmark {
+          display: block;
+          width: 100%;
+          height: auto;
+          border-radius: 18px;
+        }
+
+        .footer-company p {
+          max-width: 560px;
+          margin: 22px 0 18px;
+          font-size: 16px;
+          line-height: 1.7;
+        }
+
+        .footer-email {
+          color: #f0abfc;
+          text-decoration: none;
+          font-weight: 800;
+          overflow-wrap: anywhere;
+        }
+
+        .footer-column {
+          display: grid;
+          align-content: start;
+          gap: 13px;
+        }
+
+        .footer-column h3 {
+          margin: 0 0 7px;
+          font-size: 15px;
+          text-transform: uppercase;
+          letter-spacing: .12em;
+          color: #d8b4fe;
+        }
+
+        .footer-column a {
+          color: rgba(255,255,255,.7);
+          text-decoration: none;
+        }
+
+        .footer-column a:hover, .footer-email:hover {
+          color: white;
+        }
+
+        .footer-bottom {
+          padding-top: 22px;
           display: flex;
-          align-items: center;
           justify-content: space-between;
+          gap: 20px;
+          border-top: 1px solid rgba(255,255,255,.1);
+          color: rgba(255,255,255,.5);
+          font-size: 13px;
         }
 
         @keyframes heroDrift {
@@ -648,6 +916,7 @@ export default function LandingPage() {
           .feature-strip { grid-template-columns: repeat(2, 1fr); }
           .strip-item:nth-child(2) { border-right: 0; }
           .strip-item:nth-child(1), .strip-item:nth-child(2) { border-bottom: 1px solid rgba(255,255,255,.12); }
+          .fleet-growth { grid-template-columns: 1fr; }
           .steps { grid-template-columns: repeat(2, 1fr); }
         }
 
@@ -666,11 +935,14 @@ export default function LandingPage() {
           .benefit-row, .feature-strip, .trust-stats, .steps { grid-template-columns: 1fr; }
           .strip-item, .strip-item:nth-child(2) { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.12); }
           .strip-item:last-child { border-bottom: 0; }
-          .final-cta, .footer { flex-direction: column; align-items: flex-start; }
+          .final-cta { flex-direction: column; align-items: flex-start; }
+          .footer-inner { grid-template-columns: 1fr 1fr; gap: 38px; }
+          .footer-company { grid-column: 1 / -1; }
+          .footer-bottom { flex-direction: column; }
         }
 
         @media (max-width: 520px) {
-          .navbar, .hero-content, .feature-strip, .trust-section, .how-section, .final-cta, .footer {
+          .navbar, .hero-content, .feature-strip, .trust-section, .fleet-growth, .how-section, .final-cta {
             width: min(100% - 26px, 1180px);
           }
           .brand { font-size: 20px; }
@@ -679,6 +951,11 @@ export default function LandingPage() {
           .hero-copy p { font-size: 17px; }
           .hero-buttons { flex-direction: column; align-items: stretch; }
           .primary-btn, .secondary-btn { width: 100%; }
+          .fleet-growth { padding: 32px 22px; }
+          .fleet-growth-actions { flex-direction: column; }
+          .footer-inner, .footer-bottom { width: min(100% - 26px, 1180px); }
+          .footer-inner { grid-template-columns: 1fr; }
+          .footer-company { grid-column: auto; }
           .dashboard-card { padding: 14px; }
           .driver-card { grid-template-columns: 42px 1fr; }
           .driver-card button { grid-column: 1 / -1; }

@@ -72,14 +72,15 @@ export default async function SignupPage({
         <PasswordField
           name="password"
           label="Password"
-          minLength={8}
+          minLength={10}
           autoComplete="new-password"
         />
+        <small>Use at least 10 characters with uppercase, lowercase and a number.</small>
 
         <PasswordField
           name="passwordConfirmation"
           label="Confirm password"
-          minLength={8}
+          minLength={10}
           autoComplete="new-password"
         />
 
