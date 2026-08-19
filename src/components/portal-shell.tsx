@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { Role } from "@prisma/client";
 import type { AuthenticatedUser } from "@/lib/auth";
 import { logoutAction } from "@/actions/auth";
@@ -188,14 +189,7 @@ export async function PortalShell({
       `}</style>
       <aside className="sidebar" id="portal-sidebar" aria-label="Portal navigation">
         <Link className="brand dispatchflow-brand" href={isTrucker ? "/portal/dashboard" : "/"}>
-          <span className="dispatchflow-logo-mark" aria-hidden="true">
-            <span className="dispatchflow-logo-wing" />
-            <span className="dispatchflow-logo-road" />
-          </span>
-          <span className="dispatchflow-wordmark">
-            Prime Union <span>Trucking</span>
-            <small>{ROLE_LABEL[user.role]}</small>
-          </span>
+          <BrandLogo label={ROLE_LABEL[user.role]} />
         </Link>
 
         <NavLinks items={items} />

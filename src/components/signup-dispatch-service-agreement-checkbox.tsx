@@ -20,7 +20,7 @@ export function SignupDispatchServiceAgreementCheckbox() {
         <Link className="link" href="/dispatch-service-agreement" target="_blank">
           Dispatch Service Agreement
         </Link>
-        . I confirm that I am authorized to act for the motor carrier associated with this account and that my electronic acceptance creates a legally binding agreement with Union Enterprises Pakistan.
+        . I confirm that I am authorized to act for the motor carrier associated with this account and that my electronic acceptance creates a legally binding agreement with Union Enterprises.
       </span>
     </label>
   );

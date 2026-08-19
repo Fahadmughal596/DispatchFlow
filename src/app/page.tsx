@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   ArrowRight,
   CirclePlay,
@@ -52,17 +52,7 @@ export default function LandingPage() {
 
         <nav className="navbar">
           <Link href="/" className="brand">
-            <span className="brand-mark">
-              <Image
-                src="/images/prime-union-trucking-icon.png"
-                alt=""
-                width={42}
-                height={42}
-                priority
-                className="brand-logo-icon"
-              />
-            </span>
-            <span>Prime Union Trucking</span>
+            <BrandLogo />
           </Link>
 
           <div className="nav-links">
@@ -297,13 +287,7 @@ export default function LandingPage() {
         <div className="footer-inner">
           <div className="footer-company">
             <Link href="/" className="footer-brand-logo" aria-label="Prime Union Trucking home">
-              <Image
-                src="/images/prime-union-trucking-wordmark.png"
-                alt="Prime Union Trucking"
-                width={1000}
-                height={834}
-                className="footer-wordmark"
-              />
+              <BrandLogo label="DISPATCH SUPPORT" />
             </Link>
             <p>
               Dispatch support and a secure operating portal designed to help
@@ -321,18 +305,11 @@ export default function LandingPage() {
             <a href="#how">How It Works</a>
             <a href="#contact">Contact</a>
           </div>
-
-          <div className="footer-column">
-            <h3>Portal</h3>
-            <Link href="/signup">Create Account</Link>
-            <Link href="/login">Portal Login</Link>
-            <Link href="/dispatch-service-agreement">Service Agreement</Link>
-          </div>
         </div>
 
         <div className="footer-bottom">
           <span>© 2026 Prime Union Trucking. All rights reserved.</span>
-          <span>Secure portal • Mobile ready • Direct dispatcher support</span>
+          <span>A Project by Union Enterprises</span>
         </div>
       </footer>
 
@@ -828,14 +805,17 @@ export default function LandingPage() {
 
         .footer-inner {
           display: grid;
-          grid-template-columns: 1.5fr .7fr .7fr;
+          grid-template-columns: 1.5fr .8fr;
           gap: 70px;
           padding-bottom: 46px;
         }
 
         .footer-brand-logo {
-          display: block;
-          width: min(100%, 280px);
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          width: fit-content;
+          color: white;
           text-decoration: none;
         }
 

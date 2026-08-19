@@ -15,7 +15,7 @@ export function PrintDocument({
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: "2px solid #172033", paddingBottom: 18, marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: 32, margin: 0 }}>Prime Union Trucking</h1>
-          <p style={{ margin: "4px 0 0" }}>Union Enterprises Pakistan</p>
+          <p style={{ margin: "4px 0 0" }}>Union Enterprises</p>
         </div>
         <div style={{ textAlign: "right" }}>
           <h2 style={{ margin: 0 }}>{title}</h2>

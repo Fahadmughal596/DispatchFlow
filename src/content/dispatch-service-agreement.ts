@@ -2,12 +2,12 @@ export const DISPATCH_SERVICE_AGREEMENT_VERSION = "1.0";
 export const DISPATCH_SERVICE_AGREEMENT_EFFECTIVE_DATE = "July 27, 2026";
 export const DISPATCH_SERVICE_AGREEMENT_TITLE = "Dispatch Service Agreement";
 export const DISPATCH_SERVICE_AGREEMENT_SUBTITLE = "CLICK-TO-ACCEPT TERMS FOR MOTOR CARRIERS";
-export const DISPATCH_SERVICE_AGREEMENT_PROVIDER = "Union Enterprises Pakistan";
+export const DISPATCH_SERVICE_AGREEMENT_PROVIDER = "Union Enterprises";
 
 export const dispatchServiceAgreementSections = [
   {
     heading: "1. Dispatch Services",
-    body: "Union Enterprises Pakistan (the “Dispatcher”) provides independent dispatch support to motor carriers. Services may include identifying load opportunities, communicating with brokers or shippers, assisting with load booking after carrier approval, coordinating rate confirmations and basic load paperwork, and providing routine dispatch support. The Dispatcher does not guarantee the availability, volume, rate, profitability, or suitability of any load."
+    body: "Union Enterprises (the “Dispatcher”) provides independent dispatch support to motor carriers. Services may include identifying load opportunities, communicating with brokers or shippers, assisting with load booking after carrier approval, coordinating rate confirmations and basic load paperwork, and providing routine dispatch support. The Dispatcher does not guarantee the availability, volume, rate, profitability, or suitability of any load."
   },
   {
     heading: "2. Dispatch Fees, Invoicing, and Payment",
@@ -19,7 +19,7 @@ export const dispatchServiceAgreementSections = [
   },
   {
     heading: "4. No Brokerage and Carrier Approval",
-    body: "Union Enterprises Pakistan acts only as an independent dispatch service and is not a freight broker, motor carrier, shipper, or insurer. The Dispatcher does not take possession of freight, assume cargo or carrier liability, guarantee payment by any broker or shipper, or control the carrier’s operations. Every load remains subject to the carrier’s final approval, and the carrier may accept or decline any opportunity."
+    body: "Union Enterprises acts only as an independent dispatch service and is not a freight broker, motor carrier, shipper, or insurer. The Dispatcher does not take possession of freight, assume cargo or carrier liability, guarantee payment by any broker or shipper, or control the carrier’s operations. Every load remains subject to the carrier’s final approval, and the carrier may accept or decline any opportunity."
   },
   {
     heading: "5. Information and Account Accuracy",
@@ -35,7 +35,7 @@ export const dispatchServiceAgreementSections = [
   },
   {
     heading: "8. Third-Party and Transportation Risks",
-    body: "To the extent permitted by applicable law, Union Enterprises Pakistan is not responsible for acts or omissions of brokers, shippers, receivers, drivers, factoring companies, payment processors, insurers, government authorities, or other third parties. This includes delays, detention, cancellations, rejected loads, cargo claims, payment disputes, rate disputes, breakdowns, fines, service failures, lost profits, or indirect losses arising from transportation activity or third-party conduct."
+    body: "To the extent permitted by applicable law, Union Enterprises is not responsible for acts or omissions of brokers, shippers, receivers, drivers, factoring companies, payment processors, insurers, government authorities, or other third parties. This includes delays, detention, cancellations, rejected loads, cargo claims, payment disputes, rate disputes, breakdowns, fines, service failures, lost profits, or indirect losses arising from transportation activity or third-party conduct."
   },
   {
     heading: "9. Term and Termination",
@@ -47,7 +47,7 @@ export const dispatchServiceAgreementSections = [
   },
   {
     heading: "11. Updates to These Terms",
-    body: "Union Enterprises Pakistan may update this agreement when reasonably necessary for legal, operational, security, or service changes. Material updates should be presented through the platform, email, or another reasonable notice method. Continued use after the effective date of an updated agreement constitutes acceptance where permitted by applicable law."
+    body: "Union Enterprises may update this agreement when reasonably necessary for legal, operational, security, or service changes. Material updates should be presented through the platform, email, or another reasonable notice method. Continued use after the effective date of an updated agreement constitutes acceptance where permitted by applicable law."
   },
   {
     heading: "12. General Terms",
